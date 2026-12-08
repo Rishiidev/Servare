@@ -37,7 +37,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <CoinDropHost />
           <DeepLinks />
           <LockGate />
-          {IS_DEMO && <p className="pointer-events-none fixed top-2 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-brand-ink px-3 py-1 text-[11px] font-semibold text-brand shadow">Live demo · resets on reload</p>}
+          {IS_DEMO && <p className="pointer-events-none fixed bottom-[5.3rem] left-1/2 z-[60] -translate-x-1/2 rounded-full bg-brand-ink px-3 py-1 text-[11px] font-semibold text-brand shadow">Live demo · resets on reload</p>}
           <Toaster />
         </UIProvider>
       </LedgerProvider>

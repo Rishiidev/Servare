@@ -3,84 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Servare: save, owe, and keep track, privately on your phone</title>
-<meta name="description" content="Servare is a private, local-first app for your savings (gullaks), the money you owe and the money owed to you. No account, no cloud, works offline.">
+<title>Servare: save, owe, and say thank you, privately on your phone</title>
+<meta name="description" content="Servare is a free, private app for your savings (gullaks), the money you owe and the money owed to you, with gentle WhatsApp reminders and thank-you cards. No account, no cloud, works offline.">
 <meta name="theme-color" content="#92fe61">
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="canonical" href="https://servare-site.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Servare: keep what’s yours">
 <meta property="og:description" content="Savings, debts and gratitude, tracked privately on your own device. No account, no cloud.">
 <meta property="og:image" content="https://servare-site.vercel.app/assets/og.png">
 <meta property="og:url" content="https://servare-site.vercel.app/">
-<link rel="canonical" href="https://servare-site.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://servare-site.vercel.app/assets/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Servare","applicationCategory":"FinanceApplication","operatingSystem":"Web, iOS, Android","description":"A private, local-first app for savings, debts and gratitude.","url":"https://servare-omega.vercel.app","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="styles.css">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Servare home"><span class="tile"><span class="mark" role="img" aria-label=""></span></span>Servare</a>
     <nav class="nav-links" aria-label="Main">
-      <a href="#savings">Savings</a><a href="#debts">Debts</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
+      <a href="#story">Features</a><a href="#try">Live demo</a><a href="#calc">Calculators</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
       <a class="btn sm dark" href="https://servare-omega.vercel.app" rel="noopener"><span>Open app</span></a>
     </nav>
   </div>
 </header>
 
 <main id="top">
-<section class="hero">
-  <div class="wrap">
+<section class="hero" style="padding-bottom:0">
+  <div class="wrap hero-grid">
     <div>
       <span class="eyebrow">Savings · Debts · Gratitude</span>
-      <h1>Keep what’s yours.</h1>
-      <p class="lead">Servare tracks what you save, what you owe and what’s owed to you, all in one calm app that lives on your own phone. No sign-up. No cloud. Nobody watching.</p>
+      <h1 class="kin" aria-label="Keep what’s yours."><span style="--i:0">Keep</span> <span style="--i:1">what’s</span> <span style="--i:2">yours.</span></h1>
+      <p class="lead">Servare tracks what you save, what you owe and what’s owed to you, in one calm app that lives on your own phone. No sign-up. No cloud. Nobody watching.</p>
       <div class="cta">
-        <a class="btn dark" href="https://servare-omega.vercel.app" rel="noopener"><span>Open Servare, it’s free</span></a>
-        <a class="ghost" href="#how">See how it works →</a>
+        <a id="cta-main" class="btn dark lg" href="https://servare-omega.vercel.app" rel="noopener"><span>Open Servare, it’s free</span></a>
+        <a class="ghost" href="#try">Play with the live demo →</a>
       </div>
       <ul class="trust"><li>No account</li><li>Works offline</li><li>Installs like an app</li></ul>
     </div>
-    <div class="hero-art" aria-hidden="true">
-      <div class="phone p1"><img src="assets/savings.webp" width="560" height="1212" alt=""></div>
-      <div class="phone p2"><img src="assets/home.webp" width="560" height="1212" alt=""></div>
+    <div class="hero-demo" id="try">
+      <p class="demo-hint">This is the real app. Tap <b>+₹100</b>!<svg width="46" height="34" viewBox="0 0 46 34" fill="none" stroke="#103c28" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c16 0 28 6 36 22M39 27l-9-2M39 27l2-10"/></svg></p>
+      <div class="device">
+        <div class="screen" id="screen">
+          <img src="assets/savings.webp" width="560" height="1212" alt="Servare savings screen">
+          <iframe id="demo" title="Live Servare demo. Try adding money to a gullak." data-src="demo/savings/" loading="lazy"></iframe>
+        </div>
+      </div>
+      <div class="floaty c1" aria-hidden="true">🔥 9-day streak</div>
+      <div class="floaty c2" aria-hidden="true">💬 Gentle reminder ready</div>
+      <div class="floaty c3" aria-hidden="true">🎯 Goa trip · 13%</div>
     </div>
   </div>
 </section>
 
-<section id="savings">
-  <div class="wrap split">
-    <div class="rv">
-      <span class="kicker">Savings · Gullak</span>
-      <h2>A gullak for every goal.</h2>
-      <p class="sub">Give each goal its own pot, from the emergency fund to the Goa trip, and watch it fill up. Small, frequent saving is easy to keep up when it feels this good.</p>
-      <ul class="ticks">
-        <li><span class="i">🎯</span><div><b>Targets and milestones</b><small>Set an amount and an optional date. Servare shows how much to put aside per day, and celebrates 25, 50, 75 and 100%.</small></div></li>
-        <li><span class="i">🔥</span><div><b>A daily streak</b><small>Save anything today to keep it alive. A quiet nudge, never a nag.</small></div></li>
-        <li><span class="i">⚡</span><div><b>One-tap quick stash</b><small>+₹50, +₹100, +₹500, +₹1000, with Undo if you tapped too fast.</small></div></li>
-        <li><span class="i">🔒</span><div><b>Honest balances</b><small>Every deposit and withdrawal is a ledger entry. You can’t withdraw more than you have.</small></div></li>
-      </ul>
+<div class="marquee" aria-hidden="true"><div><span>Emergency fund</span><span>Goa trip</span><span>Rent split</span><span>Festival gifts</span><span>Friend loans</span><span>New phone</span><span>Hospital deposit</span><span>Wedding gift</span><span>Emergency fund</span><span>Goa trip</span><span>Rent split</span><span>Festival gifts</span><span>Friend loans</span><span>New phone</span><span>Hospital deposit</span><span>Wedding gift</span></div></div>
+
+<section id="story">
+  <div class="wrap">
+    <div class="rv" style="max-width:44rem"><span class="kicker">What it does</span><h2>Everything money, nothing creepy.</h2><p class="sub">Savings that feel good, debts that stay friendly, and a place to say thank you.</p></div>
+    <div class="story">
+      <div class="steps">
+        <article class="step" data-img="savings"><span class="n">01 · SAVE</span><h3>Save a little, often.</h3><p>Tap +₹50, +₹100, +₹500 and watch the coins drop into your gullak. Keep a daily streak going, and Undo if you tapped too fast.</p><div class="step-img"><div class="phone"><img src="assets/savings.webp" width="560" height="1212" alt="Servare quick stash and streak" loading="lazy"></div></div></article>
+        <article class="step" data-img="gullak"><span class="n">02 · GOALS</span><h3>Goals that fill up.</h3><p>Give every goal its own gullak with a target and date. Servare shows how much to set aside per day, and celebrates 25, 50, 75 and 100%.</p><div class="step-img"><div class="phone"><img src="assets/gullak.webp" width="560" height="1212" alt="A gullak with progress ring" loading="lazy"></div></div></article>
+        <article class="step" data-img="home"><span class="n">03 · TODAY</span><h3>Always know what to do next.</h3><p>The Today card picks the one thing that matters: a payment due, someone running late, or a streak to keep. Plus a path-to-zero estimate for your debts.</p><div class="step-img"><div class="phone"><img src="assets/home.webp" width="560" height="1212" alt="Servare Today card" loading="lazy"></div></div></article>
+        <article class="step" data-img="nudge"><span class="n">04 · REMIND</span><h3>Ask for money without the awkwardness.</h3><p>One tap writes a polite reminder (friendly, formal or light-hearted) and opens it in WhatsApp for you to send. Servare never sends anything by itself.</p><div class="step-img"><div class="phone"><img src="assets/nudge.webp" width="560" height="1212" alt="A pre-written WhatsApp reminder" loading="lazy"></div></div></article>
+        <article class="step" data-img="thanks"><span class="n">05 · THANK</span><h3>Say thank you properly.</h3><p>Repaid someone who helped you? Make a thank-you card on your device and share it. Money should come with gratitude.</p><div class="step-img"><div class="phone"><img src="assets/thanks.webp" width="560" height="1212" alt="Thank-you card maker" loading="lazy"></div></div></article>
+        <article class="step" data-img="analytics"><span class="n">06 · SEE</span><h3>Understand where it all stands.</h3><p>Trends, monthly flows, categories, top creditors and debtors, all drawn from your own ledger, nothing estimated behind your back.</p><div class="step-img"><div class="phone"><img src="assets/analytics.webp" width="560" height="1212" alt="Analytics charts" loading="lazy"></div></div></article>
+        <article class="step" data-img="lock"><span class="n">07 · PROTECT</span><h3>Yours, and only yours.</h3><p>Add an optional PIN so nobody can peek. Everything stays on your device and the app works with the network off.</p><div class="step-img"><div class="phone"><img src="assets/lock.webp" width="560" height="1212" alt="PIN lock screen" loading="lazy"></div></div></article>
+      </div>
+      <div class="sticky" aria-hidden="true"><div class="glow"></div><div class="phone"><div class="stack" id="stack">
+        <img data-k="savings" class="on" src="assets/savings.webp" alt=""><img data-k="gullak" src="assets/gullak.webp" alt=""><img data-k="home" src="assets/home.webp" alt=""><img data-k="nudge" src="assets/nudge.webp" alt=""><img data-k="thanks" src="assets/thanks.webp" alt=""><img data-k="analytics" src="assets/analytics.webp" alt=""><img data-k="lock" src="assets/lock.webp" alt="">
+      </div></div></div>
     </div>
-    <div class="art rv"><div class="phone"><img src="assets/gullak.webp" width="560" height="1212" alt="A Servare gullak showing 13% progress toward a ₹25,000 trip" loading="lazy"></div></div>
   </div>
 </section>
 
-<section id="debts" style="padding-top:0">
-  <div class="wrap split rev">
+<section class="gr" id="gratitude">
+  <div class="wrap gr-grid">
     <div class="rv">
-      <span class="kicker">Debts · Both directions</span>
-      <h2>Who owes whom, always clear.</h2>
-      <p class="sub">Money you owe and money owed to you are tracked side by side, and never silently cancelled against each other.</p>
+      <span class="kicker">Gratitude</span>
+      <h2>The money app that says thank you.</h2>
+      <p class="sub">Borrowing and lending are personal. Servare keeps the numbers straight and the tone kind.</p>
       <ul class="ticks">
-        <li><span class="i">↔️</span><div><b>I Owe and Owed to Me</b><small>Add as many records per person as you need. Both balances stay separate.</small></div></li>
-        <li><span class="i">💸</span><div><b>Partial repayments</b><small>₹1,000 owed, ₹300 repaid, ₹700 left. Every payment stays in history.</small></div></li>
-        <li><span class="i">🤝</span><div><b>Forgive without faking a payment</b><small>Writing off is its own entry and is never counted as repaid or received.</small></div></li>
-        <li><span class="i">⏰</span><div><b>Due dates and overdue flags</b><small>See what’s late at a glance, and search by name, mobile, amount or reason.</small></div></li>
+        <li><span class="i">💬</span><div><b>Gentle reminders</b><small>Three tones, editable, sent through your own WhatsApp.</small></div></li>
+        <li><span class="i">💌</span><div><b>Thank-you cards</b><small>Made on your device as an image. Share it or keep it.</small></div></li>
+        <li><span class="i">🤝</span><div><b>Forgive without fuss</b><small>Writing off a debt is its own entry. It never pretends to be a payment.</small></div></li>
       </ul>
     </div>
-    <div class="art rv"><div class="phone"><img src="assets/records.webp" width="560" height="1212" alt="Servare records list showing money owed and owing" loading="lazy"></div></div>
+    <div class="cards rv"><img class="thx" src="assets/card.webp" width="720" height="900" alt="A Servare thank-you card reading Thank you, Priya." loading="lazy">
+      <div class="bubbles" aria-hidden="true"><div class="bubble">Hi Amit, hope you’re doing well! Just a gentle reminder about ₹200. It was due 5 days ago. Let me know when it works for you. Thanks! 🙂<small>Friendly</small></div><div class="bubble">Hello Amit, this is a gentle reminder regarding ₹200. Kindly let me know when you can settle it.<small>Formal</small></div></div></div>
+  </div>
+</section>
+
+<section id="calc">
+  <div class="wrap">
+    <div class="rv" style="max-width:40rem"><span class="kicker">Try the maths</span><h2>Plan it in ten seconds.</h2><p class="sub">Two tiny calculators. When you like the answer, one tap starts it in Servare, already filled in.</p></div>
+    <div class="calcs">
+      <form class="calc rv" id="c-save" onsubmit="return false">
+        <h3>🎯 How much should I save?</h3>
+        <label>Goal name<input id="s-name" value="Emergency fund" maxlength="40" autocomplete="off"></label>
+        <div class="row2"><label>Target (₹)<input id="s-goal" inputmode="numeric" value="50000" autocomplete="off"></label><label>In how many months?<input id="s-months" inputmode="numeric" value="6" autocomplete="off"></label></div>
+        <div class="result" aria-live="polite"><div class="big" id="s-day">₹274 a day</div><p id="s-more">That’s about ₹1,923 a week or ₹8,333 a month.</p></div>
+        <a class="btn" id="s-cta" href="#"><span>Start this gullak in Servare →</span></a>
+      </form>
+      <form class="calc rv" id="c-debt" onsubmit="return false">
+        <h3>🏁 When will I be debt-free?</h3>
+        <div class="row2"><label>I owe in total (₹)<input id="d-total" inputmode="numeric" value="60000" autocomplete="off"></label><label>I can pay per month (₹)<input id="d-pay" inputmode="numeric" value="5000" autocomplete="off"></label></div>
+        <label>Yearly interest % (0 for friends &amp; family)<input id="d-rate" inputmode="decimal" value="0" autocomplete="off"></label>
+        <div class="result" aria-live="polite"><div class="big" id="d-when">12 months</div><p id="d-more">Debt-free around December 2027.</p></div>
+        <a class="btn" id="d-cta" href="#"><span>Track this debt in Servare →</span></a>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -92,47 +130,21 @@
       <div class="mode rv"><div class="e">🐷</div><h3>Savings only</h3><p>Just gullaks, goals and your streak. Nothing else on screen.</p></div>
       <div class="mode rv"><div class="e">🤝</div><h3>Debt tracker only</h3><p>Money you owe, money owed to you, and gestures of gratitude.</p></div>
     </div>
-  </div>
-</section>
-
-<section id="how">
-  <div class="wrap">
-    <div class="rv" style="max-width:40rem"><span class="kicker">How it works</span><h2>Ready in under a minute.</h2></div>
-    <ol class="steps">
-      <li class="rv"><b>Open Servare</b><p>It runs in your browser. Nothing to download or sign up for.</p></li>
-      <li class="rv"><b>Pick what to track</b><p>Savings, debts, or both. Add your first gullak or record.</p></li>
-      <li class="rv"><b>Install it</b><p>Add it to your home screen and it works offline like a native app.</p></li>
-    </ol>
-    <div class="gallery" aria-label="App screenshots">
-      <figure><div class="phone"><img src="assets/welcome.webp" width="560" height="1212" alt="Servare welcome screen" loading="lazy"></div><figcaption>Choose your mode</figcaption></figure>
-      <figure><div class="phone"><img src="assets/home.webp" width="560" height="1212" alt="Servare overview" loading="lazy"></div><figcaption>One calm overview</figcaption></figure>
-      <figure><div class="phone"><img src="assets/savings.webp" width="560" height="1212" alt="Servare savings page" loading="lazy"></div><figcaption>Quick stash &amp; streak</figcaption></figure>
-      <figure><div class="phone"><img src="assets/analytics.webp" width="560" height="1212" alt="Servare analytics" loading="lazy"></div><figcaption>Trends over time</figcaption></figure>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <div class="rv" style="max-width:40rem"><span class="kicker">Everything else</span><h2>Small details that matter.</h2></div>
     <div class="grid">
-      <div class="card rv"><div class="ic">🇮🇳</div><h3>Built for rupees</h3><p>Amounts in ₹1,00,000 style, stored as exact paise so the maths never drifts.</p></div>
-      <div class="card rv"><div class="ic">📈</div><h3>Insights</h3><p>Trends, monthly flows, category breakdowns, top creditors and debtors.</p></div>
-      <div class="card rv"><div class="ic">📴</div><h3>Offline first</h3><p>Install it once and it keeps working on a flight or a bad signal.</p></div>
-      <div class="card rv"><div class="ic">💾</div><h3>Backup and restore</h3><p>Export everything as JSON or CSV. Restore is validated before it replaces anything.</p></div>
-      <div class="card rv"><div class="ic">🌗</div><h3>Light, dark, system</h3><p>Light by default, with dark mode and an option to follow your phone.</p></div>
-      <div class="card rv"><div class="ic">🧾</div><h3>An audit trail</h3><p>Every change is a dated ledger entry, so you can always see how a balance got there.</p></div>
+      <div class="card rv"><div class="ic">🇮🇳</div><h3>Built for rupees</h3><p>₹1,00,000 style amounts, stored as exact paise so the maths never drifts.</p></div>
+      <div class="card rv"><div class="ic">⚡</div><h3>Type it naturally</h3><p>“Gave Rahul 500 for lunch” fills the form for you, parsed on your device.</p></div>
+      <div class="card rv"><div class="ic">🧾</div><h3>An audit trail</h3><p>Every change is a dated ledger entry, so a balance can always explain itself.</p></div>
     </div>
   </div>
 </section>
 
-<section id="privacy" class="dark-sec">
+<section id="privacy" class="dark-sec" style="margin-top:70px">
   <div class="wrap">
-    <div class="rv" style="max-width:42rem"><span class="kicker">Privacy</span><h2>Your money stays on your device.</h2><p class="sub">Servare has no server and no accounts. Your data is stored in your browser’s own database on your own device, and the app never sends it anywhere.</p></div>
+    <div class="rv" style="max-width:42rem"><span class="kicker">Privacy</span><h2>Your money stays on your device.</h2><p class="sub">Servare has no server and no accounts. Your data lives in your browser’s own database on your own device, and the app never uploads it.</p></div>
     <div class="grid">
       <div class="card rv"><div class="ic">🙈</div><h3>No account</h3><p>Nothing to sign up for, so there’s nothing to leak.</p></div>
-      <div class="card rv"><div class="ic">🏠</div><h3>Local storage</h3><p>Records live in IndexedDB on your device and the app works with the network off.</p></div>
-      <div class="card rv"><div class="ic">🔑</div><h3>You hold the backup</h3><p>Export a file whenever you like and keep it wherever you trust.</p></div>
+      <div class="card rv"><div class="ic">🔐</div><h3>Optional PIN lock</h3><p>Keeps casual snoopers out. It locks the screen; it doesn’t encrypt, so keep your phone locked too.</p></div>
+      <div class="card rv"><div class="ic">🔑</div><h3>You hold the backup</h3><p>Export JSON or CSV whenever you like, and restore with validation.</p></div>
     </div>
     <p class="note rv"><b>One honest trade-off:</b> there’s no cloud sync, because there’s no cloud. Your data lives on the device you use, so make a backup before you clear browser data or switch phones.</p>
   </div>
@@ -142,15 +154,16 @@
   <div class="wrap split">
     <div class="rv">
       <span class="kicker">Install</span>
-      <h2>Add it to your home screen.</h2>
+      <h2>Put it on your home screen.</h2>
       <p class="sub">Servare is a web app you can install. It then opens full-screen and works offline.</p>
       <ul class="ticks">
-        <li><span class="i">📱</span><div><b>iPhone (Safari)</b><small>Tap Share, then “Add to Home Screen”.</small></div></li>
-        <li><span class="i">🤖</span><div><b>Android (Chrome)</b><small>Open the menu, then “Install app”.</small></div></li>
-        <li><span class="i">💻</span><div><b>Desktop (Chrome / Edge)</b><small>Click the install icon in the address bar.</small></div></li>
+        <li class="i-ios"><span class="i">📱</span><div><b>iPhone (Safari)</b><small>Tap Share, then “Add to Home Screen”.</small></div></li>
+        <li class="i-android"><span class="i">🤖</span><div><b>Android (Chrome)</b><small>Open the menu, then “Install app”.</small></div></li>
+        <li class="i-desktop"><span class="i">💻</span><div><b>Desktop (Chrome / Edge)</b><small>Click the install icon in the address bar.</small></div></li>
       </ul>
+      <p class="mobile-only" style="margin-top:26px"><a class="btn dark" href="https://servare-omega.vercel.app" rel="noopener"><span>Open Servare now</span></a></p>
     </div>
-    <div class="art dark rv"><div class="phone"><img src="assets/analytics.webp" width="560" height="1212" alt="Servare analytics screen" loading="lazy"></div></div>
+    <div class="art rv"><div class="qrbox" id="qr" role="img" aria-label="QR code linking to Servare"></div><small class="d">Scan with your phone to open Servare</small></div>
   </div>
 </section>
 
@@ -159,15 +172,16 @@
     <div class="rv" style="text-align:center"><span class="kicker">FAQ</span><h2>Good questions.</h2></div>
     <details class="rv"><summary>Is Servare free?</summary><p>Yes. There’s no account and no paywall.</p></details>
     <details class="rv"><summary>Where is my data stored?</summary><p>In your browser’s IndexedDB on your own device. Servare has no backend and doesn’t upload your records anywhere.</p></details>
-    <details class="rv"><summary>Does it sync between my phone and laptop?</summary><p>Not automatically, since there’s no cloud. You can export a backup file on one device and restore it on another.</p></details>
-    <details class="rv"><summary>What happens if I clear my browser data?</summary><p>Local data goes with it. That’s why Servare reminds you to back up, and why restoring from a backup is one tap.</p></details>
+    <details class="rv"><summary>Does it sync between my phone and laptop?</summary><p>Not automatically, since there’s no cloud. Export a backup file on one device and restore it on another.</p></details>
+    <details class="rv"><summary>Does Servare message people for me?</summary><p>No. The reminder button writes a message and opens WhatsApp with it ready; you decide whether to press send. Servare itself sends nothing.</p></details>
+    <details class="rv"><summary>Is the PIN lock encryption?</summary><p>No. It’s a screen lock that keeps casual snoopers out. Your records are stored on your device without encryption, so rely on your phone’s own lock too.</p></details>
+    <details class="rv"><summary>What happens if I clear my browser data?</summary><p>Local data goes with it. That’s why Servare reminds you to back up, and why restoring is one tap.</p></details>
     <details class="rv"><summary>What is a gullak?</summary><p>“Gullak” is the Hindi word for a piggy bank. In Servare each gullak is a savings pot with its own balance, optional target and history.</p></details>
-    <details class="rv"><summary>Does writing off a debt count as being repaid?</summary><p>No. A write-off closes the record without a payment and is tracked separately from repayments and receipts.</p></details>
     <details class="rv"><summary>What does “Servare” mean?</summary><p>It’s Latin for “to keep” and “to save”, which is what the app is for.</p></details>
   </div>
 </section>
 
-<section style="padding-top:0"><div class="band rv"><span class="mark" style="width:64px;height:64px;color:var(--ink);margin-bottom:10px" role="img" aria-label="Servare"></span><h2>Keep what’s yours.</h2><p class="sub" style="margin:0 auto 30px;color:#1b4a34">Open Servare and add your first gullak or record in under a minute.</p><a class="btn dark" href="https://servare-omega.vercel.app" rel="noopener"><span>Open Servare</span></a></div></section>
+<section style="padding-top:0"><div class="band rv"><span class="mark" style="width:64px;height:64px;color:var(--ink);margin-bottom:10px" role="img" aria-label="Servare"></span><h2>Keep what’s yours.</h2><p class="sub" style="margin:0 auto 30px;color:#1b4a34">Open Servare and add your first gullak or record in under a minute.</p><a class="btn dark lg" href="https://servare-omega.vercel.app" rel="noopener"><span>Open Servare</span></a></div></section>
 </main>
 
 <footer>
@@ -176,6 +190,7 @@
     <span><a href="https://github.com/Rishiidev/Servare" rel="noopener">Source on GitHub</a> · <a href="https://servare-omega.vercel.app" rel="noopener">Open app</a></span>
   </div>
 </footer>
+<script src="vendor/qrcode.js"></script>
 <script src="script.js" defer></script>
 </body>
 </html>
