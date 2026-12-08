@@ -16,7 +16,8 @@ import { useLedger } from "@/hooks/use-ledger";
 import { useUI } from "@/hooks/use-ui";
 import { ops, LedgerError } from "@/lib/db/ops";
 import { GULLAK_EMOJIS, GULLAK_HUES, GULLAK_IDEAS } from "@/lib/gullak-style";
-import { isValidISODate, todayISO } from "@/lib/dates";
+import { isValidISODate, todayISO, toISODate } from "@/lib/dates";
+import { addDays } from "date-fns";
 import { paiseToInput, toPaise } from "@/lib/money";
 import { celebrate } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
@@ -48,7 +49,7 @@ function GullakForm({ onClose }: { onClose: () => void }) {
     resolver: zodResolver(schema),
     defaultValues: editing
       ? { name: editing.name, emoji: editing.emoji, color: editing.color, target: editing.target ? paiseToInput(editing.target) : "", targetDate: editing.targetDate ?? "", opening: "", notes: editing.notes ?? "" }
-      : { name: "", emoji: "🐷", color: "lime", target: "", targetDate: "", opening: "", notes: "" },
+      : { name: gullakForm?.prefill?.name ?? "", emoji: "🐷", color: "lime", target: gullakForm?.prefill?.target ?? "", targetDate: gullakForm?.prefill?.days ? toISODate(addDays(new Date(), gullakForm.prefill.days)) : "", opening: "", notes: "" },
   });
   useEffect(() => { if (!open) { const t = setTimeout(onClose, 250); return () => clearTimeout(t); } }, [open, onClose]);
 

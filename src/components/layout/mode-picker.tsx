@@ -4,6 +4,8 @@ import { Check } from "lucide-react";
 import { EvilButton } from "@/components/ui/evil-button";
 import { LogoMark } from "@/components/common/logo";
 import { MODE_INFO, setAppMode, useAppMode } from "@/lib/mode";
+import { loadDemoData } from "@/lib/db/demo";
+import { IS_DEMO } from "@/lib/demo-mode";
 import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
 import { haptic } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
@@ -34,7 +36,7 @@ export function ModeCards({ value, onChange, className }: { value: AppMode | nul
 export function Welcome() {
   const mode = useAppMode();
   const [pick, setPick] = useState<AppMode>("both");
-  if (mode !== null) return null; // undefined (hydrating) or already chosen
+  if (mode !== null || IS_DEMO) return null; // undefined (hydrating) or already chosen
   return (
     <div role="dialog" aria-modal="true" aria-label={`Welcome to ${APP_NAME}`} className="fixed inset-0 z-[100] overflow-y-auto bg-background pt-safe">
       <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
@@ -48,7 +50,8 @@ export function Welcome() {
         <ModeCards value={pick} onChange={setPick} />
         <div className="mt-auto pt-6">
           <EvilButton block size="lg" onClick={() => setAppMode(pick)}>Continue</EvilButton>
-          <p className="mt-3 text-center text-xs text-muted-foreground">Private by design: everything stays on this device.</p>
+          <button type="button" className="mt-3 w-full rounded-lg py-2 text-center text-sm font-medium underline underline-offset-4" onClick={async () => { await loadDemoData(); setAppMode(pick); }}>Explore with sample data first</button>
+          <p className="mt-1 text-center text-xs text-muted-foreground">Private by design: everything stays on this device.</p>
         </div>
       </div>
     </div>

@@ -2,7 +2,8 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import type { Direction } from "@/lib/types";
 
-export interface AddOptions { direction?: Direction; personId?: string }
+export interface AddOptions { direction?: Direction; personId?: string; name?: string; amount?: string; description?: string }
+export interface GullakPrefill { name?: string; target?: string; days?: number }
 export interface RepayOptions { debtId?: string; direction?: Direction }
 export interface UIState {
   add: AddOptions | null;
@@ -12,11 +13,17 @@ export interface UIState {
   personId: string | null;
   searchOpen: boolean;
   gullakId: string | null; // detail sheet
-  gullakForm: { id?: string } | null; // create / edit
+  gullakForm: { id?: string; prefill?: GullakPrefill } | null; // create / edit
+  nudgeId: string | null;
+  thanksId: string | null;
+  openNudge: (debtId: string) => void;
+  closeNudge: () => void;
+  openThanks: (debtId: string) => void;
+  closeThanks: () => void;
   stash: { gullakId?: string; type: "deposit" | "withdrawal" } | null;
   openGullak: (id: string) => void;
   closeGullak: () => void;
-  openGullakForm: (id?: string) => void;
+  openGullakForm: (id?: string, prefill?: GullakPrefill) => void;
   closeGullakForm: () => void;
   openStash: (o?: { gullakId?: string; type?: "deposit" | "withdrawal" }) => void;
   closeStash: () => void;
@@ -44,7 +51,9 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const [personId, setPersonId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [gullakId, setGullakId] = useState<string | null>(null);
-  const [gullakForm, setGullakForm] = useState<{ id?: string } | null>(null);
+  const [gullakForm, setGullakForm] = useState<{ id?: string; prefill?: GullakPrefill } | null>(null);
+  const [nudgeId, setNudgeId] = useState<string | null>(null);
+  const [thanksId, setThanksId] = useState<string | null>(null);
   const [stash, setStash] = useState<UIState["stash"]>(null);
 
   const value = useMemo<UIState>(
@@ -52,7 +61,10 @@ export function UIProvider({ children }: { children: ReactNode }) {
       add, edit, repay, recordId, personId, searchOpen, gullakId, gullakForm, stash,
       openGullak: (id) => { setSearchOpen(false); setGullakId(id); },
       closeGullak: () => setGullakId(null),
-      openGullakForm: (id) => setGullakForm({ id }),
+      openGullakForm: (id, prefill) => setGullakForm({ id, prefill }),
+      nudgeId, thanksId,
+      openNudge: (id) => setNudgeId(id), closeNudge: () => setNudgeId(null),
+      openThanks: (id) => setThanksId(id), closeThanks: () => setThanksId(null),
       closeGullakForm: () => setGullakForm(null),
       openStash: (o = {}) => setStash({ gullakId: o.gullakId, type: o.type ?? "deposit" }),
       closeStash: () => setStash(null),
@@ -68,7 +80,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
       closePerson: () => setPersonId(null),
       setSearchOpen,
     }),
-    [add, edit, repay, recordId, personId, searchOpen, gullakId, gullakForm, stash],
+    [add, edit, repay, recordId, personId, searchOpen, gullakId, gullakForm, stash, nudgeId, thanksId],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

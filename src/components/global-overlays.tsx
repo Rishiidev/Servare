@@ -7,6 +7,8 @@ import { GlobalSearch } from "@/components/global-search";
 import { GullakDetail } from "@/components/savings/gullak-detail";
 import { GullakFormModal } from "@/components/savings/gullak-form";
 import { StashModal } from "@/components/savings/stash-modal";
+import { NudgeModal } from "@/components/nudge-modal";
+import { GratitudeModal } from "@/components/gratitude-card";
 import { Welcome } from "@/components/layout/mode-picker";
 
 /** Every sheet/dialog that can be opened from any screen lives here, once. */
@@ -21,6 +23,8 @@ export function GlobalOverlays() {
       <GullakDetail />
       <GullakFormModal />
       <StashModal />
+      <NudgeModal />
+      <GratitudeModal />
       <Welcome />
     </>
   );

@@ -16,6 +16,8 @@ import { useLedger } from "@/hooks/use-ledger";
 import { useLiveQuery } from "dexie-react-hooks";
 import { exportBackup, parseBackup, restoreBackup, clearAllData, type ParseResult } from "@/lib/db/backup";
 import { buildSavingsCsv, buildTransactionsCsv } from "@/lib/csv";
+import { SecurityCard } from "@/components/settings/security-card";
+import { InstallCard } from "@/components/home/install-card";
 import { ModeCards } from "@/components/layout/mode-picker";
 import { MODE_INFO, setAppMode, showsSavings, useAppMode } from "@/lib/mode";
 import { downloadText } from "@/lib/download";
@@ -95,6 +97,10 @@ export default function SettingsPage() {
           </div>
         </CardContent>
       </Card>
+
+      <InstallCard always />
+
+      <SecurityCard />
 
       <Card id="backup" className="scroll-mt-6">
         <CardHeader>
@@ -186,7 +192,7 @@ export default function SettingsPage() {
           <Input value={eraseText} onChange={(e) => setEraseText(e.target.value)} aria-label="Type ERASE to confirm" placeholder="ERASE" autoComplete="off" />
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction disabled={eraseText !== "ERASE"} className="bg-destructive text-white hover:bg-destructive/90" onClick={async () => { await clearAllData(); toast.success("All data erased"); }}>Erase everything</AlertDialogAction>
+            <AlertDialogAction disabled={eraseText !== "ERASE"} className="bg-destructive-solid text-white hover:bg-destructive-solid/90" onClick={async () => { await clearAllData(); toast.success("All data erased"); }}>Erase everything</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

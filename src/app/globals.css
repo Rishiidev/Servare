@@ -21,16 +21,17 @@
   --muted-foreground: oklch(0.52 0.015 260);
   --accent: oklch(0.955 0.006 250);
   --accent-foreground: oklch(0.24 0.02 265);
-  --destructive: oklch(0.56 0.2 25);
+  --destructive: oklch(0.5 0.2 25);
+  --destructive-solid: oklch(0.5 0.2 25);
   --border: oklch(0.92 0.005 250);
   --input: oklch(0.9 0.006 250);
   --ring: oklch(0.62 0.04 265);
   /* Semantic money colours: kept deliberately restrained */
-  --owe: oklch(0.56 0.17 28);
+  --owe: oklch(0.5 0.17 28);
   --owe-soft: oklch(0.96 0.025 28);
   --owed: oklch(0.52 0.12 163);
   --owed-soft: oklch(0.96 0.03 163);
-  --warn: oklch(0.6 0.13 75);
+  --warn: oklch(0.46 0.11 70);
   --warn-soft: oklch(0.96 0.04 85);
 }
 
@@ -51,7 +52,8 @@
   --muted-foreground: oklch(0.7 0.012 260);
   --accent: oklch(0.27 0.012 265);
   --accent-foreground: oklch(0.96 0.003 250);
-  --destructive: oklch(0.68 0.19 25);
+  --destructive: oklch(0.7 0.17 25);
+  --destructive-solid: oklch(0.52 0.2 25);
   --border: oklch(0.3 0.01 265);
   --input: oklch(0.32 0.012 265);
   --ring: oklch(0.55 0.03 265);
@@ -79,6 +81,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-solid: var(--destructive-solid);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

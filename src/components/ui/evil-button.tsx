@@ -19,7 +19,7 @@ const TONES: Record<Tone, { deck: string; face: string }> = {
   brand: { deck: "bg-brand-ink dark:bg-black/60", face: "bg-brand text-brand-ink shadow-[inset_0_0_0_1px_rgb(0_0_0/0.14),inset_0_2px_0_rgba(255,255,255,0.55),inset_0_-2px_0_rgba(0,0,0,0.1)]" },
   ink: { deck: "bg-black/80 dark:bg-white/80", face: "bg-brand-ink text-brand shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12),inset_0_2px_0_rgba(255,255,255,0.2),inset_0_-2px_0_rgba(0,0,0,0.25)] dark:bg-card dark:text-foreground" },
   plain: { deck: "bg-foreground/80", face: "bg-card text-foreground shadow-[inset_0_0_0_1px_var(--border),inset_0_2px_0_rgba(255,255,255,0.5),inset_0_-2px_0_rgba(0,0,0,0.05)]" },
-  danger: { deck: "bg-[oklch(0.35_0.12_25)]", face: "bg-destructive text-white shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15),inset_0_2px_0_rgba(255,255,255,0.3)]" },
+  danger: { deck: "bg-[oklch(0.35_0.12_25)]", face: "bg-destructive-solid text-white shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15),inset_0_2px_0_rgba(255,255,255,0.3)]" },
 };
 
 export function EvilButton({ className, children, tone = "brand", block, size = "md", onClick, ...props }: Props) {

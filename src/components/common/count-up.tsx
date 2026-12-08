@@ -16,5 +16,5 @@ export function CountUp({ paise, className, duration = 0.8 }: { paise: number; c
     const c = animate(start, paise, { duration, ease: [0.22, 1, 0.36, 1], onUpdate: (v) => { from.current = v; setShown(Math.round(v)); }, onComplete: () => { from.current = paise; setShown(paise); } });
     return () => c.stop();
   }, [paise, duration]);
-  return <span className={className} data-value={paise} aria-label={formatINR(paise)}><span aria-hidden className="tabular whitespace-nowrap">{formatINR(shown)}</span></span>;
+  return <span className={className} data-value={paise}><span aria-hidden className="tabular whitespace-nowrap">{formatINR(shown)}</span><span className="sr-only">{formatINR(paise)}</span></span>;
 }

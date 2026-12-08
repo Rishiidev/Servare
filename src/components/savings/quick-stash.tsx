@@ -10,14 +10,18 @@ import { GULLAK_HUES } from "@/lib/gullak-style";
 import { todayISO } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { LedgerError } from "@/lib/db/ops";
+import { LedgerError, ops } from "@/lib/db/ops";
+import { GULLAK_IDEAS } from "@/lib/gullak-style";
 
 const AMOUNTS = [50, 100, 500, 1000];
+const TEMPLATES = [
+  { ...GULLAK_IDEAS[0], target: 50000 }, { ...GULLAK_IDEAS[1], target: 25000 }, { ...GULLAK_IDEAS[2], target: 15000 }, { ...GULLAK_IDEAS[3], target: 10000 },
+];
 
 /** One-tap saving: pick a gullak, tap an amount, done (with Undo). */
 export function QuickStash({ className }: { className?: string }) {
   const { gullaks, streak } = useLedger();
-  const { openStash, openGullakForm } = useUI();
+  const { openStash, openGullakForm, openGullak } = useUI();
   const [pick, setPick] = useState<string | undefined>();
   const g = gullaks.find((x) => x.id === pick) ?? gullaks[0];
 
@@ -26,7 +30,15 @@ export function QuickStash({ className }: { className?: string }) {
       <Card className={cn("items-center gap-3 border-dashed py-8 text-center", className)}>
         <PiggyBank className="size-7 text-muted-foreground" />
         <div className="px-6"><p className="font-medium">Start your first gullak</p><p className="mt-1 text-sm text-muted-foreground">Pick a goal, then stash a little whenever you can.</p></div>
-        <Button onClick={() => openGullakForm()}><Plus />New gullak</Button>
+        <div className="flex flex-wrap justify-center gap-2 px-4" aria-label="Start from a template">
+          {TEMPLATES.map((t) => (
+            <button key={t.name} type="button" className="rounded-full border bg-card px-3.5 py-2 text-sm font-medium transition active:scale-95 hover:bg-accent"
+              onClick={async () => { try { const id = await ops.createGullak({ name: t.name, emoji: t.emoji, color: t.color, target: t.target * 100 }); openGullak(id); } catch (e) { toast.error(e instanceof LedgerError ? e.message : "Could not create."); } }}>
+              {t.emoji} {t.name} <span className="text-muted-foreground">₹{t.target.toLocaleString("en-IN")}</span>
+            </button>
+          ))}
+        </div>
+        <Button variant="ghost" size="sm" onClick={() => openGullakForm()}><Plus />Custom gullak</Button>
       </Card>
     );
   }

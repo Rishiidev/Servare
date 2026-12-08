@@ -19,7 +19,7 @@ export function GullakCard({ g }: { g: GullakView }) {
         <div className="text-right"><Amount paise={g.balance} className="text-base font-semibold" /></div>
         <ChevronRight className="size-4 text-muted-foreground/60 transition group-hover:translate-x-0.5" />
       </div>
-      {g.target ? <Progress value={g.progress * 100} className="mt-3 h-1.5" style={{ ["--p" as string]: GULLAK_HUES[g.color] }} /> : null}
+      {g.target ? <Progress aria-label={`${g.name} progress`} value={g.progress * 100} className="mt-3 h-1.5" style={{ ["--p" as string]: GULLAK_HUES[g.color] }} /> : null}
     </button>
   );
 }

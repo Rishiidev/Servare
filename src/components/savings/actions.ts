@@ -1,7 +1,7 @@
 import { toast } from "sonner";
 import { ops } from "@/lib/db/ops";
 import { milestoneOf } from "@/lib/savings";
-import { celebrate, haptic } from "@/lib/feedback";
+import { celebrate, haptic, playCoins } from "@/lib/feedback";
 import { formatINR } from "@/lib/money";
 import { todayISO } from "@/lib/dates";
 import type { GullakView } from "@/lib/types";
@@ -9,6 +9,7 @@ import type { GullakView } from "@/lib/types";
 /** Deposit with all the feedback: haptic, milestone/streak confetti, and a one-tap Undo. */
 export async function stashDeposit(g: GullakView, amount: number, date: string, streakBefore: { current: number; depositedToday: boolean }, notes?: string, undoable = true) {
   const t = await ops.deposit(g.id, amount, date, notes);
+  playCoins(amount);
   const before = milestoneOf(g.progress);
   const afterProgress = g.target ? Math.min(1, (g.balance + amount) / g.target) : 0;
   const after = milestoneOf(afterProgress);

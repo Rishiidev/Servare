@@ -4,7 +4,8 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { ArrowDownLeft, ArrowUpRight, Loader2 } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Loader2, Sparkles } from "lucide-react";
+import { parseQuickEntry } from "@/lib/quick-entry";
 import { Button } from "@/components/ui/button";
 import { EvilButton } from "@/components/ui/evil-button";
 import { Input } from "@/components/ui/input";
@@ -61,6 +62,7 @@ function RecordForm({ onClose }: { onClose: () => void }) {
   const [personId, setPersonId] = useState<string | undefined>(preset?.id);
   const [open, setOpen] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [quick, setQuick] = useState("");
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -69,7 +71,7 @@ function RecordForm({ onClose }: { onClose: () => void }) {
           name: editing.person?.name ?? "", mobile: editing.person?.mobile ?? "", amount: paiseToInput(editing.originalAmount), direction: editing.direction,
           category: editing.category, description: editing.description, date: editing.dateCreated, dueDate: editing.dueDate ?? "", notes: editing.notes ?? "",
         }
-      : { name: preset?.name ?? "", mobile: preset?.mobile ?? "", amount: "", direction: add?.direction ?? "owe", category: "", description: "", date: todayISO(), dueDate: "", notes: "" },
+      : { name: preset?.name ?? add?.name ?? "", mobile: preset?.mobile ?? "", amount: add?.amount ?? "", direction: add?.direction ?? "owe", category: "", description: add?.description ?? "", date: todayISO(), dueDate: "", notes: "" },
   });
   const { register, control, handleSubmit, watch, setValue, formState: { errors } } = form;
   const name = watch("name");
@@ -117,6 +119,23 @@ function RecordForm({ onClose }: { onClose: () => void }) {
       }
     >
       <form id="record-form" onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4" noValidate>
+        {!editing && (
+          <div className="grid gap-1.5">
+            <div className="relative">
+              <Sparkles className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input aria-label="Quick type" autoComplete="off" placeholder="Quick type: “Gave Rahul 500 for lunch”" className="pl-9"
+                value={quick} onChange={(e) => {
+                  const text = e.target.value; setQuick(text);
+                  const q = parseQuickEntry(text);
+                  if (q.direction) setValue("direction", q.direction);
+                  if (q.name) { setValue("name", q.name, { shouldValidate: true }); setPersonId(undefined); }
+                  if (q.amount) setValue("amount", q.amount, { shouldValidate: true });
+                  if (q.description) setValue("description", q.description);
+                }} />
+            </div>
+            <p className="text-xs text-muted-foreground">Optional. Type it naturally and we’ll fill the fields below. Parsed on your device.</p>
+          </div>
+        )}
         <Controller
           control={control}
           name="direction"

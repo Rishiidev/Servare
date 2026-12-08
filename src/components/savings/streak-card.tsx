@@ -23,7 +23,7 @@ export function StreakCard({ className }: { className?: string }) {
       <div className="flex justify-between px-5" aria-label="Last 7 days">
         {last7.map((d, i) => (
           <div key={d.date} className="grid justify-items-center gap-1">
-            <span className={cn("size-6 rounded-full border transition", d.hit ? "border-transparent bg-brand" : "bg-muted/60", i === 6 && !d.hit && "border-dashed border-muted-foreground/50")} aria-label={`${d.date} ${d.hit ? "saved" : "no deposit"}`} />
+            <span role="img" className={cn("size-6 rounded-full border transition", d.hit ? "border-transparent bg-brand" : "bg-muted/60", i === 6 && !d.hit && "border-dashed border-muted-foreground/50")} aria-label={`${d.date} ${d.hit ? "saved" : "no deposit"}`} />
             <span className="text-[10px] text-muted-foreground">{d.label}</span>
           </div>
         ))}

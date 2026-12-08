@@ -1,5 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import { IS_DEMO } from "./demo-mode";
 import type { AppMode } from "./types";
 
 const KEY = "servare:mode";
@@ -12,6 +13,7 @@ export const MODE_INFO: Record<AppMode, { title: string; blurb: string; emoji: s
 };
 
 function read(): AppMode | null {
+  if (IS_DEMO) return "both";
   try {
     const v = localStorage.getItem(KEY);
     return v === "both" || v === "debt" || v === "savings" ? v : null;

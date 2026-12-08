@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from "dexie";
+import { IS_DEMO } from "../demo-mode";
 import type { Debt, Gullak, Person, SavingsTxn, Setting, Txn } from "../types";
 
 export class LedgerDB extends Dexie {
@@ -9,7 +10,7 @@ export class LedgerDB extends Dexie {
   gullaks!: EntityTable<Gullak, "id">;
   savingsTxns!: EntityTable<SavingsTxn, "id">;
 
-  constructor(name = "debt-gratitude-ledger") {
+  constructor(name = IS_DEMO ? "servare-demo" : "debt-gratitude-ledger") {
     super(name);
     this.version(1).stores({
       people: "id, name, mobile, updatedAt",

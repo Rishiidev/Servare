@@ -125,7 +125,7 @@ export function GullakDetail() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
-            <AlertDialogAction disabled={busy} className="bg-destructive text-white hover:bg-destructive/90" onClick={(e) => { e.preventDefault(); void doDelete(); }}>Delete gullak</AlertDialogAction>
+            <AlertDialogAction disabled={busy} className="bg-destructive-solid text-white hover:bg-destructive-solid/90" onClick={(e) => { e.preventDefault(); void doDelete(); }}>Delete gullak</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

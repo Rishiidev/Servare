@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { BadgeCheck, CalendarClock, HeartHandshake, Pencil, Phone, SlidersHorizontal, Trash2, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Heart, MessageCircle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,7 +25,7 @@ import { cn } from "@/lib/utils";
 type Confirm = "settle" | "writeoff" | "delete" | null;
 
 export function RecordDetail() {
-  const { recordId, closeRecord, openRepay, openEdit, openPerson } = useUI();
+  const { recordId, closeRecord, openRepay, openEdit, openPerson, openNudge, openThanks } = useUI();
   const { views } = useLedger();
   const v = recordId ? views.find((x) => x.id === recordId) : undefined;
   const [confirm, setConfirm] = useState<Confirm>(null);
@@ -95,6 +96,12 @@ export function RecordDetail() {
             ) : (
               <Button variant="outline" onClick={() => setAdjustOpen(true)}><SlidersHorizontal />Adjust balance (re-open)</Button>
             )}
+            {view.direction === "owed" && active && (
+              <Button variant="outline" onClick={() => openNudge(view.id)}><MessageCircle />Send a gentle reminder</Button>
+            )}
+            {view.direction === "owe" && (
+              <Button variant="outline" onClick={() => openThanks(view.id)}><Heart />{active ? "Send a thank-you card" : "Say thank you with a card"}</Button>
+            )}
             <div className="grid grid-cols-2 gap-2">
               <Button variant="ghost" size="sm" onClick={() => openEdit(view.id)}><Pencil />Edit details</Button>
               <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => setConfirm("delete")}><Trash2 />Delete</Button>
@@ -162,7 +169,7 @@ export function RecordDetail() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
-            <AlertDialogAction disabled={busy} className="bg-destructive text-white hover:bg-destructive/90" onClick={(e) => { e.preventDefault(); void run(() => ops.deleteRecord(view.id), "Record deleted", true); }}>Delete permanently</AlertDialogAction>
+            <AlertDialogAction disabled={busy} className="bg-destructive-solid text-white hover:bg-destructive-solid/90" onClick={(e) => { e.preventDefault(); void run(() => ops.deleteRecord(view.id), "Record deleted", true); }}>Delete permanently</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

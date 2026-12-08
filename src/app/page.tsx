@@ -14,6 +14,10 @@ import { LogoTile } from "@/components/common/logo";
 import { BackupReminder } from "@/components/home/backup-reminder";
 import { ActivityItem } from "@/components/activity-item";
 import { SavingsOverview } from "@/components/savings/savings-overview";
+import { TodayCard } from "@/components/home/today-card";
+import { InstallCard } from "@/components/home/install-card";
+import { projectDebtFree } from "@/lib/payoff";
+import { Progress } from "@/components/ui/progress";
 import { SavingsActivity } from "@/components/savings/savings-activity";
 import { useLedger } from "@/hooks/use-ledger";
 import { useUI } from "@/hooks/use-ui";
@@ -54,9 +58,11 @@ export default function HomePage() {
         </>
       ) : (
         <>
+          <TodayCard />
           {debt && <DebtHero />}
           {sav && (debt ? <SavingsGlance /> : <SavingsOverview />)}
           <QuickActions debt={debt} sav={sav} />
+          <InstallCard />
           <BackupReminder />
           {debt && <DebtActivity />}
           {sav && !debt && <SavingsActivity />}
@@ -82,7 +88,8 @@ function Welcome({ mode }: { mode: ReturnType<typeof useAppMode> }) {
 }
 
 function DebtHero() {
-  const { loading, totals } = useLedger();
+  const { loading, totals, views, today } = useLedger();
+  const path = projectDebtFree(views, today);
   if (loading) return <div className="grid gap-3"><Skeleton className="h-44" /><div className="grid grid-cols-2 gap-3"><Skeleton className="h-20" /><Skeleton className="h-20" /></div></div>;
   const net = totals.net;
   return (
@@ -100,6 +107,13 @@ function DebtHero() {
           <div className="px-6"><p className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="size-2 rounded-full bg-owed" />Total Owed to Me</p><CountUp paise={totals.totalOwed} className="mt-1 block text-xl font-semibold" /></div>
         </div>
       </Card>
+      {path && path.borrowed > 0 && path.outstanding > 0 && (
+        <Card className="gap-2.5 py-4"><div className="px-5">
+          <div className="flex items-baseline justify-between"><p className="text-sm font-semibold">Path to zero</p><p className="tabular text-sm text-muted-foreground" data-testid="repaid-pct">{Math.round(path.pct * 100)}% repaid</p></div>
+          <Progress value={path.pct * 100} className="mt-2.5 h-2" indicatorClassName="bg-owed" aria-label="Share of borrowed money repaid" />
+          <p className="mt-2.5 text-xs text-muted-foreground">{path.date ? <>At your recent pace of <Amount paise={Math.max(1000, Math.round(path.monthlyPace / 1000) * 1000)} />/month you’ll be debt-free around <b className="text-foreground">{format(new Date(path.date), "MMM yyyy")}</b>.</> : "Make a repayment and Servare will estimate your debt-free date."}</p>
+        </div></Card>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <Card className="gap-1 py-4"><div className="px-4"><p className="text-xs text-muted-foreground">Total repaid</p><Amount paise={totals.repaid} className="text-lg font-semibold" /><p className="text-[11px] text-muted-foreground">by you</p></div></Card>
         <Card className="gap-1 py-4"><div className="px-4"><p className="text-xs text-muted-foreground">Total received</p><Amount paise={totals.received} className="text-lg font-semibold" /><p className="text-[11px] text-muted-foreground">paid back to you</p></div></Card>
@@ -168,7 +182,7 @@ function DebtActivity() {
         <Tabs value={filter} onValueChange={(v) => setFilter(v as F)}>
           <TabsList className="w-max min-w-full" aria-label="Filter recent activity">
             <TabsTrigger value="all">All</TabsTrigger><TabsTrigger value="owe">I Owe</TabsTrigger><TabsTrigger value="owed">Owed to Me</TabsTrigger><TabsTrigger value="settled">Settled</TabsTrigger>
-            <TabsTrigger value="overdue">Overdue{overdue > 0 && <span className="rounded-full bg-destructive px-1.5 text-[10px] text-white">{overdue}</span>}</TabsTrigger>
+            <TabsTrigger value="overdue">Overdue{overdue > 0 && <span className="rounded-full bg-destructive-solid px-1.5 text-[10px] text-white">{overdue}</span>}</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
