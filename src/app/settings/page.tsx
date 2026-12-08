@@ -15,7 +15,9 @@ import { PageHeader } from "@/components/layout/page-header";
 import { useLedger } from "@/hooks/use-ledger";
 import { useLiveQuery } from "dexie-react-hooks";
 import { exportBackup, parseBackup, restoreBackup, clearAllData, type ParseResult } from "@/lib/db/backup";
-import { buildTransactionsCsv } from "@/lib/csv";
+import { buildSavingsCsv, buildTransactionsCsv } from "@/lib/csv";
+import { ModeCards } from "@/components/layout/mode-picker";
+import { MODE_INFO, setAppMode, showsSavings, useAppMode } from "@/lib/mode";
 import { downloadText } from "@/lib/download";
 import { hasDemoData, loadDemoData, removeDemoData } from "@/lib/db/demo";
 import { ops } from "@/lib/db/ops";
@@ -27,7 +29,8 @@ const stamp = () => format(new Date(), "yyyy-MM-dd-HHmm");
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
-  const { views, people, txns, lastBackupAt, backupReminderDays } = useLedger();
+  const { views, people, txns, gullaks, savingsTxns, lastBackupAt, backupReminderDays } = useLedger();
+  const mode = useAppMode();
   const fileRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<Extract<ParseResult, { ok: true }> | null>(null);
   const [restoreErrors, setRestoreErrors] = useState<string[]>([]);
@@ -35,13 +38,13 @@ export default function SettingsPage() {
   const [eraseText, setEraseText] = useState("");
   const [busy, setBusy] = useState(false);
   const demo = useLiveQuery(() => hasDemoData(), []);
-  const hasData = people.length + views.length > 0;
+  const hasData = people.length + views.length + gullaks.length > 0;
 
   async function backupJson() {
     const file = await exportBackup();
-    downloadText(`ledger-backup-${stamp()}.json`, JSON.stringify(file, null, 2), "application/json");
+    downloadText(`servare-backup-${stamp()}.json`, JSON.stringify(file, null, 2), "application/json");
     await ops.setSetting(SETTING_KEYS.lastBackupAt, Date.now());
-    toast.success(`Backup saved: ${file.counts.debts} records, ${file.counts.transactions} ledger entries`);
+    toast.success(`Backup saved: ${file.counts.debts} records, ${file.counts.gullaks} gullaks, ${file.counts.transactions + file.counts.savingsTransactions} ledger entries`);
   }
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -59,14 +62,14 @@ export default function SettingsPage() {
     setBusy(true);
     try {
       await restoreBackup(pending.file);
-      toast.success(`Restored ${pending.summary.debts} records and ${pending.summary.transactions} ledger entries`);
+      toast.success(`Restored ${pending.summary.debts} records, ${pending.summary.gullaks} gullaks and ${pending.summary.transactions + pending.summary.savingsTransactions} ledger entries`);
       setPending(null);
     } catch { toast.error("Restore failed. Your existing data was not changed."); } finally { setBusy(false); }
   }
 
   async function downloadCurrentFirst() {
     const file = await exportBackup();
-    downloadText(`ledger-before-restore-${stamp()}.json`, JSON.stringify(file, null, 2), "application/json");
+    downloadText(`servare-before-restore-${stamp()}.json`, JSON.stringify(file, null, 2), "application/json");
     await ops.setSetting(SETTING_KEYS.lastBackupAt, Date.now());
     toast.success("Current data saved to a file");
   }
@@ -74,6 +77,13 @@ export default function SettingsPage() {
   return (
     <div className="grid grid-cols-1 gap-4">
       <PageHeader title="Settings" search={false} />
+
+      <Card>
+        <CardHeader><CardTitle>What do you track?</CardTitle><CardDescription>Switching only hides or shows areas. Nothing is deleted, and you can switch back any time.</CardDescription></CardHeader>
+        <CardContent>
+          <ModeCards value={mode ?? null} onChange={(m) => { setAppMode(m); toast.success(`Now showing: ${MODE_INFO[m].title}`); }} />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader><CardTitle>Appearance</CardTitle></CardHeader>
@@ -98,7 +108,8 @@ export default function SettingsPage() {
           </div>
           <div className="grid grid-cols-1 gap-2">
             <Button size="lg" onClick={() => void backupJson()} disabled={!hasData}><DatabaseBackup />Export full backup (JSON)</Button>
-            <Button variant="outline" onClick={() => { downloadText(`ledger-transactions-${stamp()}.csv`, "﻿" + buildTransactionsCsv(views), "text/csv;charset=utf-8"); toast.success("Transactions exported as CSV"); }} disabled={!txns.length}><FileSpreadsheet />Export transactions (CSV)</Button>
+            <Button variant="outline" onClick={() => { downloadText(`servare-transactions-${stamp()}.csv`, "﻿" + buildTransactionsCsv(views), "text/csv;charset=utf-8"); toast.success("Transactions exported as CSV"); }} disabled={!txns.length}><FileSpreadsheet />Export transactions (CSV)</Button>
+            {showsSavings(mode) && <Button variant="outline" onClick={() => { downloadText(`servare-savings-${stamp()}.csv`, "\ufeff" + buildSavingsCsv(gullaks), "text/csv;charset=utf-8"); toast.success("Savings exported as CSV"); }} disabled={!savingsTxns.length}><FileSpreadsheet />Export savings (CSV)</Button>}
             <Button variant="outline" onClick={() => fileRef.current?.click()}><FileUp />Restore from backup file…</Button>
             <input ref={fileRef} data-testid="restore-input" type="file" accept="application/json,.json" className="hidden" onChange={onFile} />
           </div>
@@ -126,15 +137,15 @@ export default function SettingsPage() {
       <Card>
         <CardHeader><CardTitle className="flex items-center gap-2"><ShieldCheck className="size-4" />Privacy</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 gap-1 text-sm text-muted-foreground">
-          <p>No account, no server, no tracking. Records are stored in IndexedDB on this device and the app works fully offline once installed.</p>
-          <p className="mt-1 flex items-center gap-2"><Badge variant="secondary">{people.length} {people.length === 1 ? "person" : "people"}</Badge><Badge variant="secondary">{views.length} {views.length === 1 ? "record" : "records"}</Badge><Badge variant="secondary">{txns.length} ledger {txns.length === 1 ? "entry" : "entries"}</Badge></p>
+          <p>No account, no server, no tracking. Everything is stored in IndexedDB on this device and the app works fully offline once installed.</p>
+          <p className="mt-1 flex items-center gap-2"><Badge variant="secondary">{people.length} {people.length === 1 ? "person" : "people"}</Badge><Badge variant="secondary">{views.length} {views.length === 1 ? "record" : "records"}</Badge><Badge variant="secondary">{gullaks.length} {gullaks.length === 1 ? "gullak" : "gullaks"}</Badge><Badge variant="secondary">{txns.length} ledger {txns.length === 1 ? "entry" : "entries"}</Badge></p>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Sparkles className="size-4" />Demo data</CardTitle>
-          <CardDescription>Optional sample records to explore the app. Remove them any time; your own records are never touched.</CardDescription>
+          <CardDescription>Optional sample records and gullaks to explore the app. Remove them any time; your own records are never touched.</CardDescription>
         </CardHeader>
         <CardContent className="flex gap-2">
           <Button variant="outline" disabled={!!demo} onClick={async () => { await loadDemoData(); toast.success("Demo data added"); }}>Load demo data</Button>
@@ -143,7 +154,7 @@ export default function SettingsPage() {
       </Card>
 
       <Card className="border-destructive/30">
-        <CardHeader><CardTitle className="text-destructive">Danger zone</CardTitle><CardDescription>Permanently erase every person, record and ledger entry from this device.</CardDescription></CardHeader>
+        <CardHeader><CardTitle className="text-destructive">Danger zone</CardTitle><CardDescription>Permanently erase every person, record, gullak and ledger entry from this device.</CardDescription></CardHeader>
         <CardContent><Button variant="destructive" disabled={!hasData} onClick={() => { setEraseText(""); setConfirmErase(true); }}><Trash2 />Erase all data…</Button></CardContent>
       </Card>
 
@@ -153,8 +164,8 @@ export default function SettingsPage() {
             <AlertDialogTitle>Replace your current data?</AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="grid grid-cols-1 gap-2 text-sm text-muted-foreground">
-                <p>This backup passed all integrity checks and contains <strong className="text-foreground">{pending?.summary.people} people, {pending?.summary.debts} records and {pending?.summary.transactions} ledger entries</strong>{pending && <> exported {format(new Date(pending.summary.exportedAt), "d MMM yyyy, h:mm a")}</>}.</p>
-                <p>Restoring <strong className="text-foreground">replaces</strong> your current {people.length} people, {views.length} records and {txns.length} entries. Nothing is merged.</p>
+                <p>This backup passed all integrity checks and contains <strong className="text-foreground">{pending?.summary.people} people, {pending?.summary.debts} records, {pending?.summary.gullaks} gullaks and {(pending?.summary.transactions ?? 0) + (pending?.summary.savingsTransactions ?? 0)} ledger entries</strong>{pending && <> exported {format(new Date(pending.summary.exportedAt), "d MMM yyyy, h:mm a")}</>}.</p>
+                <p>Restoring <strong className="text-foreground">replaces</strong> your current {people.length} people, {views.length} records, {gullaks.length} gullaks and {txns.length + savingsTxns.length} entries. Nothing is merged.</p>
                 {hasData && <button type="button" className="w-fit text-left underline underline-offset-4" onClick={() => void downloadCurrentFirst()}>Download my current data first</button>}
               </div>
             </AlertDialogDescription>
@@ -170,7 +181,7 @@ export default function SettingsPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Erase all data?</AlertDialogTitle>
-            <AlertDialogDescription>This deletes {people.length} people, {views.length} records and {txns.length} ledger entries from this device. It can’t be undone unless you have a backup. Type <strong>ERASE</strong> to confirm.</AlertDialogDescription>
+            <AlertDialogDescription>This deletes {people.length} people, {views.length} records, {gullaks.length} gullaks and {txns.length + savingsTxns.length} ledger entries from this device. It can’t be undone unless you have a backup. Type <strong>ERASE</strong> to confirm.</AlertDialogDescription>
           </AlertDialogHeader>
           <Input value={eraseText} onChange={(e) => setEraseText(e.target.value)} aria-label="Type ERASE to confirm" placeholder="ERASE" autoComplete="off" />
           <AlertDialogFooter>
@@ -179,7 +190,7 @@ export default function SettingsPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <p className="pb-2 text-center text-xs text-muted-foreground">Debt &amp; Gratitude Ledger · v1.0 · {db.name}</p>
+      <p className="pb-2 text-center text-xs text-muted-foreground">Servare · v1.1 · {db.name}</p>
     </div>
   );
 }

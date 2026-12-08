@@ -17,4 +17,5 @@ export const SETTING_KEYS = {
   reminderDismissedAt: "reminderDismissedAt",
 } as const;
 
-export const APP_NAME = "Debt & Gratitude Ledger";
+export const APP_NAME = "Servare";
+export const APP_TAGLINE = "Keep what’s yours.";

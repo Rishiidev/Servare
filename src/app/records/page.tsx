@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { ModeGate } from "@/components/layout/mode-gate";
 import { PageHeader } from "@/components/layout/page-header";
 import { RecordCard } from "@/components/record-card";
 import { Field } from "@/components/common/field";
@@ -28,6 +29,10 @@ const STATUSES: { value: StatusFilter; label: string }[] = [
 ];
 
 export default function RecordsPage() {
+  return <ModeGate need="debt"><RecordsPageInner /></ModeGate>;
+}
+
+function RecordsPageInner() {
   const { loading, views, categories } = useLedger();
   const { openAdd } = useUI();
   const desktop = useIsDesktop();

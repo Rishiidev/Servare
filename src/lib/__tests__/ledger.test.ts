@@ -7,6 +7,8 @@ import { buildViews, computeTotals } from "../ledger";
 import { formatINR, toPaise } from "../money";
 import { buildTransactionsCsv } from "../csv";
 import { loadDemoData, removeDemoData } from "../db/demo";
+import { buildGullakViews, computeStreak, milestoneOf, savingsTotals } from "../savings";
+import { buildSavingsCsv } from "../csv";
 
 const db = new LedgerDB("test-ledger");
 const ops = createOps(db);
@@ -175,5 +177,65 @@ describe("rules & validation", () => {
     await removeDemoData(db);
     const s = await load();
     expect([s.people.length, s.debts.length, s.txns.length]).toEqual([0, 0, 0]);
+  });
+});
+
+describe("savings (gullak)", () => {
+  const loadSav = async () => { const [g, t] = await Promise.all([db.gullaks.toArray(), db.savingsTxns.toArray()]); const views = buildGullakViews(g, t); return { views, txns: t, totals: savingsTotals(views) }; };
+  const mk = (name = "Trip", target?: number) => ops.createGullak({ name, emoji: "🏖️", color: "sky", target, opening: undefined, date: today });
+
+  it("balance = deposits − withdrawals, derived from the ledger", async () => {
+    const id = await mk("Trip", R(1000));
+    await ops.deposit(id, R(400), today); await ops.deposit(id, R(100), today); await ops.withdraw(id, R(150), today, "oops");
+    const { views, totals } = await loadSav();
+    expect(views[0].balance).toBe(R(350));
+    expect(views[0].progress).toBeCloseTo(0.35);
+    expect(totals).toEqual({ saved: R(350), deposited: R(500), withdrawn: R(150) });
+  });
+  it("blocks over-withdrawal, bad amounts and duplicate names", async () => {
+    const id = await mk("Trip");
+    await ops.deposit(id, R(100), today);
+    await expect(ops.withdraw(id, R(101), today)).rejects.toBeInstanceOf(LedgerError);
+    await expect(ops.deposit(id, 0, today)).rejects.toBeInstanceOf(LedgerError);
+    await expect(ops.deposit(id, -1, today)).rejects.toBeInstanceOf(LedgerError);
+    await expect(mk("  trip ")).rejects.toBeInstanceOf(LedgerError);
+    expect((await loadSav()).views[0].balance).toBe(R(100));
+  });
+  it("opening balance becomes a ledger deposit; delete cascades", async () => {
+    const id = await ops.createGullak({ name: "Phone", emoji: "📱", color: "violet", target: R(500), opening: R(50), date: today });
+    expect((await loadSav()).txns).toHaveLength(1);
+    await ops.deleteGullak(id);
+    const s = await loadSav();
+    expect([s.views.length, s.txns.length]).toEqual([0, 0]);
+  });
+  it("streak counts consecutive deposit days; survives until end of next day", () => {
+    const t = (date: string) => ({ id: date, gullakId: "g", type: "deposit" as const, amount: 100, date, createdAt: 1 });
+    expect(computeStreak([t("2026-12-08"), t("2026-12-07"), t("2026-12-06"), t("2026-12-03")], today).current).toBe(3);
+    expect(computeStreak([t("2026-12-07"), t("2026-12-06")], today)).toMatchObject({ current: 2, depositedToday: false });
+    expect(computeStreak([t("2026-12-05")], today).current).toBe(0);
+    expect(computeStreak([t("2026-12-01"), t("2026-12-02"), t("2026-12-03"), t("2026-12-08")], today)).toMatchObject({ current: 1, best: 3 });
+  });
+  it("milestones", () => { expect([0.1, 0.25, 0.6, 0.99, 1].map(milestoneOf)).toEqual([0, 25, 50, 75, 100]); });
+  it("backup round-trips savings and rejects negative savings ledgers", async () => {
+    await loadDemoData(db);
+    const a = await loadSav();
+    expect(a.views.length).toBe(3);
+    const file = await exportBackup(db);
+    const parsed = parseBackup(JSON.stringify(file));
+    expect(parsed.ok).toBe(true);
+    await clearAllData(db);
+    if (parsed.ok) await restoreBackup(parsed.file, db);
+    const b = await loadSav();
+    expect(b.totals).toEqual(a.totals);
+    const bad = JSON.parse(JSON.stringify(file));
+    bad.data.savingsTransactions.find((x: { type: string }) => x.type === "withdrawal").amount = 99999999;
+    expect(parseBackup(JSON.stringify(bad)).ok).toBe(false);
+    expect(buildSavingsCsv(b.views).split("\r\n").length).toBe(b.txns.length + 1);
+  });
+  it("old (pre-savings) backups still restore", async () => {
+    await ops.createRecord({ ...base, name: "A", direction: "owe", amount: R(10) });
+    const file = JSON.parse(JSON.stringify(await exportBackup(db)));
+    delete file.data.gullaks; delete file.data.savingsTransactions; delete file.counts.gullaks; delete file.counts.savingsTransactions;
+    expect(parseBackup(JSON.stringify(file)).ok).toBe(true);
   });
 });

@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ModeGate } from "@/components/layout/mode-gate";
 import { PageHeader } from "@/components/layout/page-header";
 import { ActivityItem } from "@/components/activity-item";
 import { useLedger } from "@/hooks/use-ledger";
@@ -28,6 +29,10 @@ function dayLabel(iso: string) {
 }
 
 export default function ActivityPage() {
+  return <ModeGate need="debt"><ActivityPageInner /></ModeGate>;
+}
+
+function ActivityPageInner() {
   const { loading, views, txns } = useLedger();
   const [q, setQ] = useState("");
   const [type, setType] = useState<TxnType | "all">("all");

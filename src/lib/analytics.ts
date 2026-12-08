@@ -1,6 +1,6 @@
 import { addMonths, endOfMonth, format, startOfMonth, subMonths } from "date-fns";
 import { txnDelta } from "./ledger";
-import type { DebtView, Direction } from "./types";
+import type { DebtView, Direction, SavingsTxn } from "./types";
 
 export interface MonthPoint {
   key: string; // yyyy-MM
@@ -59,3 +59,24 @@ export function topPeople(views: DebtView[], direction: Direction, limit = 5) {
 }
 
 export { endOfMonth };
+
+export interface SavingsPoint { key: string; label: string; deposited: number; withdrawn: number; balance: number }
+
+/** Monthly savings flow and running total balance (all gullaks), rebuilt from the savings ledger. */
+export function savingsSeries(txns: SavingsTxn[], months = 12, now = new Date()): SavingsPoint[] {
+  const start = startOfMonth(subMonths(now, months - 1));
+  const startKey = format(start, "yyyy-MM-dd");
+  const pts: SavingsPoint[] = Array.from({ length: months }, (_, i) => { const m = addMonths(start, i); return { key: format(m, "yyyy-MM"), label: format(m, "MMM yy"), deposited: 0, withdrawn: 0, balance: 0 }; });
+  const idx = new Map(pts.map((p, i) => [p.key, i]));
+  let opening = 0;
+  for (const t of txns) {
+    const delta = t.type === "deposit" ? t.amount : -t.amount;
+    if (t.date < startKey) { opening += delta; continue; }
+    const i = idx.get(t.date.slice(0, 7));
+    if (i === undefined) continue;
+    if (t.type === "deposit") pts[i].deposited += t.amount; else pts[i].withdrawn += t.amount;
+  }
+  let run = opening;
+  for (const p of pts) { run += p.deposited - p.withdrawn; p.balance = run; }
+  return pts;
+}

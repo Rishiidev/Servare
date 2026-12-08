@@ -1,6 +1,6 @@
 import { compareTxnDesc } from "./ledger";
 import { paiseToFixed } from "./money";
-import { DIRECTION_LABEL, TXN_LABEL, type DebtView } from "./types";
+import { DIRECTION_LABEL, TXN_LABEL, type DebtView, type GullakView } from "./types";
 
 /** RFC-4180 quoting + neutralises spreadsheet formula injection (=, +, -, @ at cell start). */
 function cell(v: string | number | undefined): string {
@@ -22,5 +22,13 @@ export function buildTransactionsCsv(views: DebtView[]): string {
       ].map(cell).join(","),
     );
   }
+  return rows.join("\r\n");
+}
+
+export function buildSavingsCsv(views: GullakView[]): string {
+  const rows = [["Date", "Recorded at", "Entry ID", "Gullak", "Type", "Amount (INR)", "Notes", "Gullak ID"].join(",")];
+  const all = views.flatMap((g) => g.txns.map((t) => ({ g, t })));
+  all.sort((a, b) => (a.t.date === b.t.date ? b.t.createdAt - a.t.createdAt : a.t.date < b.t.date ? 1 : -1));
+  for (const { g, t } of all) rows.push([t.date, new Date(t.createdAt).toISOString(), t.id, g.name, t.type === "deposit" ? "Deposit" : "Withdrawal", paiseToFixed(t.amount), t.notes ?? "", g.id].map(cell).join(","));
   return rows.join("\r\n");
 }

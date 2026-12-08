@@ -11,6 +11,15 @@ export interface UIState {
   recordId: string | null;
   personId: string | null;
   searchOpen: boolean;
+  gullakId: string | null; // detail sheet
+  gullakForm: { id?: string } | null; // create / edit
+  stash: { gullakId?: string; type: "deposit" | "withdrawal" } | null;
+  openGullak: (id: string) => void;
+  closeGullak: () => void;
+  openGullakForm: (id?: string) => void;
+  closeGullakForm: () => void;
+  openStash: (o?: { gullakId?: string; type?: "deposit" | "withdrawal" }) => void;
+  closeStash: () => void;
   openAdd: (o?: AddOptions) => void;
   closeAdd: () => void;
   openEdit: (debtId: string) => void;
@@ -34,10 +43,19 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const [recordId, setRecordId] = useState<string | null>(null);
   const [personId, setPersonId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [gullakId, setGullakId] = useState<string | null>(null);
+  const [gullakForm, setGullakForm] = useState<{ id?: string } | null>(null);
+  const [stash, setStash] = useState<UIState["stash"]>(null);
 
   const value = useMemo<UIState>(
     () => ({
-      add, edit, repay, recordId, personId, searchOpen,
+      add, edit, repay, recordId, personId, searchOpen, gullakId, gullakForm, stash,
+      openGullak: (id) => { setSearchOpen(false); setGullakId(id); },
+      closeGullak: () => setGullakId(null),
+      openGullakForm: (id) => setGullakForm({ id }),
+      closeGullakForm: () => setGullakForm(null),
+      openStash: (o = {}) => setStash({ gullakId: o.gullakId, type: o.type ?? "deposit" }),
+      closeStash: () => setStash(null),
       openAdd: (o = {}) => setAdd(o),
       closeAdd: () => setAdd(null),
       openEdit: (id) => setEdit(id),
@@ -50,7 +68,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
       closePerson: () => setPersonId(null),
       setSearchOpen,
     }),
-    [add, edit, repay, recordId, personId, searchOpen],
+    [add, edit, repay, recordId, personId, searchOpen, gullakId, gullakForm, stash],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

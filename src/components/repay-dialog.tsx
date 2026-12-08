@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EvilButton } from "@/components/ui/evil-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -16,6 +17,7 @@ import { ops, LedgerError } from "@/lib/db/ops";
 import { isActive } from "@/lib/ledger";
 import { formatINR, paiseToInput, toPaise } from "@/lib/money";
 import { todayISO } from "@/lib/dates";
+import { celebrate } from "@/lib/feedback";
 
 export function RepayModal() {
   const { repay, closeRepay } = useUI();
@@ -53,6 +55,7 @@ function RepayForm({ onClose }: { onClose: () => void }) {
     setBusy(true);
     try {
       await ops.addRepayment(target.id, paise, date, notes);
+      if (paise === target.outstanding) celebrate("big");
       toast.success(iPay ? `Repaid ${formatINR(paise)} to ${target.person?.name}` : `Received ${formatINR(paise)} from ${target.person?.name}`);
       setOpen(false);
     } catch (err) {
@@ -65,7 +68,7 @@ function RepayForm({ onClose }: { onClose: () => void }) {
       open={open} onOpenChange={setOpen} title={title}
       description={iPay ? "Money you paid back. Partial payments are kept in history." : "Money someone paid back to you. Partial payments are kept in history."}
       footer={<>
-        <Button type="submit" form="repay-form" size="lg" disabled={busy || !target}>{busy && <Loader2 className="animate-spin" />}{iPay ? "Save repayment" : "Save received amount"}</Button>
+        <EvilButton type="submit" form="repay-form" block size="lg" disabled={busy || !target}>{busy && <Loader2 className="animate-spin" />}{iPay ? "Save repayment" : "Save received amount"}</EvilButton>
         <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
       </>}
     >

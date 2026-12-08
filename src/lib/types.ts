@@ -79,3 +79,43 @@ export const STATUS_LABEL: Record<DebtStatus, string> = {
   settled: "Settled",
   written_off: "Written off",
 };
+
+/* ---------- Savings (Gullak) ---------- */
+export type SavingsTxnType = "deposit" | "withdrawal";
+export const GULLAK_COLORS = ["lime", "sky", "amber", "rose", "violet", "teal"] as const;
+export type GullakColor = (typeof GULLAK_COLORS)[number];
+
+/** A "gullak" is a savings pot, optionally with a target amount and date. */
+export interface Gullak {
+  id: string;
+  name: string;
+  emoji: string;
+  color: GullakColor;
+  target?: number; // paise
+  targetDate?: string; // yyyy-MM-dd
+  notes?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface SavingsTxn {
+  id: string;
+  gullakId: string;
+  type: SavingsTxnType;
+  amount: number; // paise, > 0
+  date: string; // yyyy-MM-dd
+  notes?: string;
+  createdAt: number;
+}
+
+export interface GullakView extends Gullak {
+  deposited: number;
+  withdrawn: number;
+  balance: number;
+  progress: number; // 0..1 (0 when there is no target)
+  reached: boolean;
+  txns: SavingsTxn[]; // oldest first
+  lastActivity: number;
+}
+
+export type AppMode = "both" | "debt" | "savings";

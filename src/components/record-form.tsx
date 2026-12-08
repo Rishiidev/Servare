@@ -6,6 +6,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { ArrowDownLeft, ArrowUpRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EvilButton } from "@/components/ui/evil-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ResponsiveModal } from "@/components/common/responsive-modal";
@@ -110,7 +111,7 @@ function RecordForm({ onClose }: { onClose: () => void }) {
       description={editing ? "Update details. To change the amount, use “Adjust balance” on the record." : "Every record is tracked independently, even for the same person."}
       footer={
         <>
-          <Button type="submit" form="record-form" size="lg" disabled={busy}>{busy && <Loader2 className="animate-spin" />}{editing ? "Save changes" : "Save record"}</Button>
+          <EvilButton type="submit" form="record-form" block size="lg" disabled={busy}>{busy && <Loader2 className="animate-spin" />}{editing ? "Save changes" : "Save record"}</EvilButton>
           <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
         </>
       }

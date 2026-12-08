@@ -3,7 +3,8 @@ import { formatINR } from "../money";
 import { isValidISODate } from "../dates";
 import { deriveStatus, summarize } from "../ledger";
 import { uid } from "../utils";
-import type { AdjustEffect, Debt, Direction, Person, Txn, TxnType } from "../types";
+import { summarizeSavings } from "../savings";
+import type { AdjustEffect, Debt, Direction, Gullak, GullakColor, Person, SavingsTxn, Txn, TxnType } from "../types";
 
 /** User-facing business-rule violation (shown verbatim in toasts/forms). */
 export class LedgerError extends Error {
@@ -221,6 +222,78 @@ export function createOps(db: LedgerDB = defaultDb) {
       await db.transaction("rw", ...T, async () => {
         await db.transactions.where("debtId").equals(debtId).delete();
         await db.debts.delete(debtId);
+      });
+    },
+
+
+    /* ---------------- Savings (Gullak) ---------------- */
+    async createGullak(input: { name: string; emoji: string; color: GullakColor; target?: number; targetDate?: string; notes?: string; opening?: number; date?: string }): Promise<string> {
+      const name = input.name.trim();
+      if (!name) throw new LedgerError("Give your gullak a name.");
+      if (input.target !== undefined) assertAmount(input.target);
+      if (input.targetDate) assertDate(input.targetDate, "Target date");
+      if (input.opening !== undefined) { assertAmount(input.opening); assertDate(input.date ?? ""); }
+      return db.transaction("rw", db.gullaks, db.savingsTxns, async () => {
+        const all = await db.gullaks.toArray();
+        if (all.some((g) => g.name.trim().toLowerCase() === name.toLowerCase())) throw new LedgerError(`You already have a gullak called “${name}”.`);
+        const now = Date.now();
+        const g: Gullak = { id: uid(), name, emoji: input.emoji || "🐷", color: input.color, target: input.target, targetDate: clean(input.targetDate), notes: clean(input.notes), createdAt: now, updatedAt: now };
+        await db.gullaks.add(g);
+        if (input.opening) await db.savingsTxns.add({ id: uid(), gullakId: g.id, type: "deposit", amount: input.opening, date: input.date!, notes: "Opening balance", createdAt: now });
+        return g.id;
+      });
+    },
+
+    async updateGullak(id: string, input: { name: string; emoji: string; color: GullakColor; target?: number; targetDate?: string; notes?: string }) {
+      const name = input.name.trim();
+      if (!name) throw new LedgerError("Give your gullak a name.");
+      if (input.target !== undefined) assertAmount(input.target);
+      if (input.targetDate) assertDate(input.targetDate, "Target date");
+      await db.transaction("rw", db.gullaks, async () => {
+        const all = await db.gullaks.toArray();
+        if (all.some((g) => g.id !== id && g.name.trim().toLowerCase() === name.toLowerCase())) throw new LedgerError(`You already have a gullak called “${name}”.`);
+        await db.gullaks.update(id, { name, emoji: input.emoji || "🐷", color: input.color, target: input.target, targetDate: clean(input.targetDate), notes: clean(input.notes), updatedAt: Date.now() });
+      });
+    },
+
+    async deposit(gullakId: string, amount: number, date: string, notes?: string): Promise<SavingsTxn> {
+      assertAmount(amount);
+      assertDate(date);
+      return db.transaction("rw", db.gullaks, db.savingsTxns, async () => {
+        if (!(await db.gullaks.get(gullakId))) throw new LedgerError("This gullak no longer exists.");
+        const t: SavingsTxn = { id: uid(), gullakId, type: "deposit", amount, date, createdAt: Date.now() };
+        if (clean(notes)) t.notes = clean(notes);
+        await db.savingsTxns.add(t);
+        await db.gullaks.update(gullakId, { updatedAt: t.createdAt });
+        return t;
+      });
+    },
+
+    /** Withdrawals can never exceed the current balance. */
+    async withdraw(gullakId: string, amount: number, date: string, notes?: string): Promise<SavingsTxn> {
+      assertAmount(amount);
+      assertDate(date);
+      return db.transaction("rw", db.gullaks, db.savingsTxns, async () => {
+        if (!(await db.gullaks.get(gullakId))) throw new LedgerError("This gullak no longer exists.");
+        const { balance } = summarizeSavings(await db.savingsTxns.where("gullakId").equals(gullakId).toArray());
+        if (amount > balance) throw new LedgerError(`You only have ${formatINR(balance)} in this gullak.`);
+        const t: SavingsTxn = { id: uid(), gullakId, type: "withdrawal", amount, date, createdAt: Date.now() };
+        if (clean(notes)) t.notes = clean(notes);
+        await db.savingsTxns.add(t);
+        await db.gullaks.update(gullakId, { updatedAt: t.createdAt });
+        return t;
+      });
+    },
+
+    /** Only used by the "Undo" on a just-made quick deposit. */
+    async undoSavingsTxn(id: string) {
+      await db.savingsTxns.delete(id);
+    },
+
+    async deleteGullak(id: string) {
+      await db.transaction("rw", db.gullaks, db.savingsTxns, async () => {
+        await db.savingsTxns.where("gullakId").equals(id).delete();
+        await db.gullaks.delete(id);
       });
     },
 

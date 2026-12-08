@@ -12,7 +12,9 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Amount } from "@/components/common/amount";
 import { useLedger } from "@/hooks/use-ledger";
 import { useUI } from "@/hooks/use-ui";
-import { categoryBreakdown, monthlySeries, topPeople } from "@/lib/analytics";
+import { categoryBreakdown, monthlySeries, savingsSeries, topPeople } from "@/lib/analytics";
+import { showsDebt, showsSavings, useAppMode } from "@/lib/mode";
+import { GULLAK_HUES } from "@/lib/gullak-style";
 import { formatCompact, formatINR } from "@/lib/money";
 import { formatDate } from "@/lib/dates";
 import { compareTxnDesc } from "@/lib/ledger";
@@ -44,11 +46,14 @@ function Legend({ items }: { items: { label: string; color: string }[] }) {
 }
 
 export default function AnalyticsPage() {
-  const { loading, views, txns } = useLedger();
+  const { loading, views, txns, gullaks, savingsTxns } = useLedger();
+  const mode = useAppMode();
+  const debt = showsDebt(mode), sav = showsSavings(mode);
   const { openPerson, openRecord } = useUI();
   const mounted = useMounted();
   const [months, setMonths] = useState("12");
   const series = useMemo(() => monthlySeries(views, Number(months)), [views, months]);
+  const sSeries = useMemo(() => savingsSeries(savingsTxns, Number(months)), [savingsTxns, months]);
   const owe = useMemo(() => categoryBreakdown(views, "owe"), [views]);
   const owed = useMemo(() => categoryBreakdown(views, "owed"), [views]);
   const creditors = useMemo(() => topPeople(views, "owe"), [views]);
@@ -59,7 +64,7 @@ export default function AnalyticsPage() {
   const total = (k: "repaid" | "received") => series.reduce((a, p) => a + p[k], 0);
 
   if (loading || !mounted) return <div className="grid grid-cols-1 gap-4"><PageHeader title="Analytics" /><Skeleton className="h-64" /><Skeleton className="h-64" /></div>;
-  if (!txns.length) return (
+  if ((debt ? txns.length : 0) + (sav ? savingsTxns.length : 0) === 0) return (
     <div className="grid grid-cols-1 gap-4"><PageHeader title="Analytics" actions={<BackBtn />} />
       <div className="rounded-xl border border-dashed py-14 text-center text-sm text-muted-foreground">Charts appear once you add a few records.</div></div>
   );
@@ -73,6 +78,50 @@ export default function AnalyticsPage() {
       <PageHeader title="Analytics" subtitle="Last months at a glance" actions={<BackBtn />} search={false} />
       <Tabs value={months} onValueChange={setMonths}><TabsList aria-label="Range"><TabsTrigger value="6">6 months</TabsTrigger><TabsTrigger value="12">12 months</TabsTrigger></TabsList></Tabs>
 
+      {sav && (
+        <>
+          <Card>
+            <CardHeader><CardTitle>Savings over time</CardTitle><CardDescription>Total across all gullaks at each month end</CardDescription></CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={200}>
+                <LineChart data={sSeries} {...common}>
+                  <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
+                  <XAxis {...xProps} /><YAxis {...yProps} /><Tooltip content={<ChartTip />} cursor={{ stroke: "var(--border)" }} />
+                  <Line type="monotone" dataKey="balance" name="Saved" stroke="var(--primary)" strokeWidth={2.5} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle>Deposits &amp; withdrawals</CardTitle><CardDescription>What you stashed and took out each month</CardDescription></CardHeader>
+            <CardContent className="grid gap-3">
+              <Legend items={[{ label: "Deposited", color: "var(--primary)" }, { label: "Withdrawn", color: OWE }]} />
+              <ResponsiveContainer width="100%" height={190}>
+                <BarChart data={sSeries} {...common}>
+                  <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
+                  <XAxis {...xProps} /><YAxis {...yProps} /><Tooltip content={<ChartTip />} cursor={{ fill: "var(--accent)" }} />
+                  <Bar dataKey="deposited" name="Deposited" fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={18} />
+                  <Bar dataKey="withdrawn" name="Withdrawn" fill={OWE} radius={[4, 4, 0, 0]} maxBarSize={18} />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle>Where your savings sit</CardTitle></CardHeader>
+            <CardContent className="grid gap-3.5">
+              {gullaks.filter((g) => g.balance > 0).length === 0 && <p className="py-3 text-sm text-muted-foreground">Nothing saved yet.</p>}
+              {[...gullaks].sort((a, b) => b.balance - a.balance).filter((g) => g.balance > 0).map((g) => (
+                <div key={g.id} className="grid gap-1.5">
+                  <span className="flex items-baseline justify-between text-sm"><span className="font-medium">{g.emoji} {g.name}</span><Amount paise={g.balance} className="font-semibold" /></span>
+                  <Progress value={(g.balance / Math.max(...gullaks.map((x) => x.balance), 1)) * 100} className="h-1.5" style={{ ["--p" as string]: GULLAK_HUES[g.color] }} />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </>
+      )}
+      {debt && (
+        <>
       <Card>
         <CardHeader><CardTitle>Outstanding trend</CardTitle><CardDescription>Balance at each month end, rebuilt from the ledger</CardDescription></CardHeader>
         <CardContent className="grid grid-cols-1 gap-3">
@@ -163,6 +212,8 @@ export default function AnalyticsPage() {
         <Ranking title="Top creditors" subtitle="People you owe the most" rows={creditors} color="bg-owe" empty="You don’t owe anyone right now." onOpen={openPerson} />
         <Ranking title="Top debtors" subtitle="People who owe you the most" rows={debtors} color="bg-owed" empty="Nobody owes you right now." onOpen={openPerson} />
       </div>
+        </>
+      )}
     </div>
   );
 }

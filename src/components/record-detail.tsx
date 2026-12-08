@@ -18,6 +18,7 @@ import { ops, LedgerError } from "@/lib/db/ops";
 import { formatDate, todayISO } from "@/lib/dates";
 import { isActive, compareTxnDesc } from "@/lib/ledger";
 import { formatINR } from "@/lib/money";
+import { celebrate } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
 
 type Confirm = "settle" | "writeoff" | "delete" | null;
@@ -130,7 +131,7 @@ export function RecordDetail() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
-            <AlertDialogAction disabled={busy} onClick={(e) => { e.preventDefault(); void run(() => ops.settleInFull(view.id, todayISO()), "Settled in full"); }}>Settle {formatINR(view.outstanding)}</AlertDialogAction>
+            <AlertDialogAction disabled={busy} onClick={(e) => { e.preventDefault(); void run(async () => { await ops.settleInFull(view.id, todayISO()); celebrate("big"); }, "Settled in full 🎉"); }}>Settle {formatINR(view.outstanding)}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

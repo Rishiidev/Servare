@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EvilButton } from "@/components/ui/evil-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ResponsiveModal } from "@/components/common/responsive-modal";
@@ -44,7 +45,7 @@ export function AdjustDialog({ view, open, onOpenChange }: { view: DebtView; ope
       open={open} onOpenChange={onOpenChange} title="Adjust balance"
       description="Use this when the amount itself changed (interest, extra money, a correction). It is recorded as an Adjustment in the ledger, not as a repayment."
       footer={<>
-        <Button type="submit" form="adjust-form" size="lg" disabled={busy}>{busy && <Loader2 className="animate-spin" />}Save adjustment</Button>
+        <EvilButton type="submit" form="adjust-form" block size="lg" disabled={busy}>{busy && <Loader2 className="animate-spin" />}Save adjustment</EvilButton>
         <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
       </>}
     >

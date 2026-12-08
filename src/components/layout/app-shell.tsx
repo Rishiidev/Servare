@@ -1,27 +1,40 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, Home, Receipt, Settings, Users, WalletCards } from "lucide-react";
+import { motion } from "motion/react";
+import { Activity, Home, PiggyBank, Receipt, Settings, Users } from "lucide-react";
+import { LogoTile } from "@/components/common/logo";
+import { useAppMode } from "@/lib/mode";
 import { cn } from "@/lib/utils";
-import { APP_NAME } from "@/lib/constants";
+import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
 
-const NAV = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/records", label: "Records", icon: Receipt },
-  { href: "/activity", label: "Activity", icon: Activity },
-  { href: "/people", label: "People", icon: Users },
-  { href: "/settings", label: "Settings", icon: Settings },
-] as const;
+const ITEMS = {
+  home: { href: "/", label: "Home", icon: Home },
+  savings: { href: "/savings", label: "Savings", icon: PiggyBank },
+  records: { href: "/records", label: "Records", icon: Receipt },
+  activity: { href: "/activity", label: "Activity", icon: Activity },
+  people: { href: "/people", label: "People", icon: Users },
+  settings: { href: "/settings", label: "Settings", icon: Settings },
+} as const;
+
+/** Tabs follow the chosen app mode. Activity stays reachable from Home/Records when there's no room for it. */
+const NAV_BY_MODE = {
+  debt: [ITEMS.home, ITEMS.records, ITEMS.activity, ITEMS.people, ITEMS.settings],
+  both: [ITEMS.home, ITEMS.savings, ITEMS.records, ITEMS.people, ITEMS.settings],
+  savings: [ITEMS.home, ITEMS.savings, ITEMS.settings],
+} as const;
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
+  const mode = useAppMode();
+  const NAV = NAV_BY_MODE[mode ?? "both"];
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   return (
     <div className="min-h-dvh md:pl-64">
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r bg-card/60 p-4 md:flex">
         <div className="flex items-center gap-2.5 px-2 pt-2 pb-6">
-          <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground"><WalletCards className="size-5" /></span>
-          <span className="text-sm leading-tight font-semibold">{APP_NAME}</span>
+          <LogoTile />
+          <span className="leading-tight"><span className="block text-base font-semibold tracking-tight">{APP_NAME}</span><span className="block text-xs text-muted-foreground">{APP_TAGLINE}</span></span>
         </div>
         <nav aria-label="Primary" className="grid grid-cols-1 gap-1">
           {NAV.map(({ href, label, icon: Icon }) => (
@@ -37,13 +50,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="mx-auto w-full max-w-2xl px-4 pt-safe pb-[calc(6rem+env(safe-area-inset-bottom))] md:max-w-3xl md:px-8 md:pb-16">{children}</main>
 
       <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/85 backdrop-blur-xl md:hidden">
-        <ul className="mx-auto grid max-w-2xl grid-cols-5 pb-safe">
+        <ul className="mx-auto grid max-w-2xl pb-safe" style={{ gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))` }}>
           {NAV.map(({ href, label, icon: Icon }) => {
             const on = isActive(href);
             return (
               <li key={href}>
                 <Link href={href} aria-current={on ? "page" : undefined} className={cn("flex h-[3.4rem] flex-col items-center justify-center gap-0.5 text-[10.5px] font-medium transition active:scale-95", on ? "text-foreground" : "text-muted-foreground")}>
-                  <Icon className={cn("size-[22px] transition", on && "stroke-[2.4]")} />
+                  <span className="relative grid h-7 w-12 place-items-center">
+                    {on && <motion.span layoutId="tab-pill" transition={{ type: "spring", stiffness: 500, damping: 34 }} className="absolute inset-0 rounded-full bg-brand/70 dark:bg-brand/20" />}
+                    <Icon className={cn("relative size-[22px] transition", on && "stroke-[2.4]")} />
+                  </span>
                   {label}
                 </Link>
               </li>

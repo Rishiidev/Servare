@@ -1,7 +1,7 @@
 import { addDays, format, subDays } from "date-fns";
 import { db as defaultDb, type LedgerDB } from "./index";
 import { deriveStatus, summarize } from "../ledger";
-import type { Debt, Direction, Person, Txn } from "../types";
+import type { Debt, Direction, Gullak, Person, SavingsTxn, Txn } from "../types";
 
 const DEMO = "demo-";
 const iso = (d: Date) => format(d, "yyyy-MM-dd");
@@ -51,16 +51,33 @@ export async function loadDemoData(db: LedgerDB = defaultDb) {
     d.status = deriveStatus(summarize(txns.filter((t) => t.debtId === d.id)));
     debts.push(d);
   }
+  // savings: a 9-day streak ending today, spread over three gullaks
+  const gullaks: Gullak[] = [
+    { id: `${DEMO}g-trip`, name: "Goa trip", emoji: "🏖️", color: "sky", target: R(25000), targetDate: iso(addDays(today, 120)), createdAt: now - 40 * 86_400_000, updatedAt: now },
+    { id: `${DEMO}g-emergency`, name: "Emergency fund", emoji: "🛟", color: "lime", target: R(100000), createdAt: now - 80 * 86_400_000, updatedAt: now },
+    { id: `${DEMO}g-phone`, name: "New phone", emoji: "📱", color: "violet", target: R(12000), createdAt: now - 20 * 86_400_000, updatedAt: now },
+  ];
+  const savings: SavingsTxn[] = [];
+  let n = 0;
+  const dep = (g: string, amt: number, ago: number, type: SavingsTxn["type"] = "deposit", notes?: string) => savings.push({ id: `${DEMO}s-${n++}`, gullakId: `${DEMO}g-${g}`, type, amount: R(amt), date: iso(subDays(today, ago)), notes, createdAt: now - ago * 86_400_000 + n });
+  for (let i = 0; i < 9; i++) dep("trip", 250 + (i % 3) * 100, i, "deposit", i === 0 ? "Chai money" : undefined);
+  [60, 45, 30, 18].forEach((a, i) => dep("emergency", 5000 + i * 2500, a));
+  dep("emergency", 3000, 9, "withdrawal", "Laptop repair");
+  [12, 6].forEach((a) => dep("phone", 1500, a));
   const clean = txns.map((t) => (t.effect ? t : (({ effect, ...rest }) => (void effect, rest))(t)) as Txn);
-  await db.transaction("rw", db.people, db.debts, db.transactions, async () => {
+  await db.transaction("rw", [db.people, db.debts, db.transactions, db.gullaks, db.savingsTxns], async () => {
     await db.people.bulkPut(people);
     await db.debts.bulkPut(debts);
     await db.transactions.bulkPut(clean);
+    await db.gullaks.bulkPut(gullaks);
+    await db.savingsTxns.bulkPut(savings);
   });
 }
 
 export async function removeDemoData(db: LedgerDB = defaultDb) {
-  await db.transaction("rw", db.people, db.debts, db.transactions, async () => {
+  await db.transaction("rw", [db.people, db.debts, db.transactions, db.gullaks, db.savingsTxns], async () => {
+    await db.savingsTxns.filter((t) => t.id.startsWith(DEMO) || t.gullakId.startsWith(DEMO)).delete();
+    await db.gullaks.filter((g) => g.id.startsWith(DEMO)).delete();
     const startsDemo = (id: string) => id.startsWith(DEMO);
     await db.transactions.filter((t) => startsDemo(t.id) || startsDemo(t.debtId)).delete();
     await db.debts.filter((d) => startsDemo(d.id)).delete();
@@ -71,5 +88,5 @@ export async function removeDemoData(db: LedgerDB = defaultDb) {
 }
 
 export async function hasDemoData(db: LedgerDB = defaultDb): Promise<boolean> {
-  return (await db.debts.filter((d) => d.id.startsWith(DEMO)).count()) > 0;
+  return (await db.debts.filter((d) => d.id.startsWith(DEMO)).count()) + (await db.gullaks.filter((g) => g.id.startsWith(DEMO)).count()) > 0;
 }

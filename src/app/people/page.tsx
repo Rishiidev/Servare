@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ModeGate } from "@/components/layout/mode-gate";
 import { PageHeader } from "@/components/layout/page-header";
 import { Amount } from "@/components/common/amount";
 import { PersonFormModal } from "@/components/person-profile";
@@ -14,6 +15,10 @@ import { matchesPerson } from "@/lib/filters";
 import { personStats } from "@/lib/ledger";
 
 export default function PeoplePage() {
+  return <ModeGate need="debt"><PeoplePageInner /></ModeGate>;
+}
+
+function PeoplePageInner() {
   const { loading, people, views } = useLedger();
   const { openPerson } = useUI();
   const [q, setQ] = useState("");
