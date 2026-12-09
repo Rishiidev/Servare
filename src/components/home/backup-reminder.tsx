@@ -30,7 +30,7 @@ export function BackupReminder() {
         <p className="text-muted-foreground">
           Everything lives only on this device. {lastBackupAt ? `Last backup was ${formatDistanceToNowStrict(lastBackupAt)} ago.` : "You haven’t made a backup yet."}
         </p>
-        <Button asChild size="sm" className="mt-2.5"><Link href="/settings#backup">Back up now</Link></Button>
+        <Button asChild size="sm" className="mt-2.5"><Link prefetch={false} href="/settings#backup">Back up now</Link></Button>
       </div>
       <button aria-label="Remind me tomorrow" className="rounded-full p-1 text-muted-foreground hover:bg-accent" onClick={() => void ops.setSetting(SETTING_KEYS.reminderDismissedAt, Date.now())}><X className="size-4" /></button>
     </div>

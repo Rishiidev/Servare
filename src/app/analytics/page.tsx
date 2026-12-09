@@ -219,7 +219,7 @@ export default function AnalyticsPage() {
 }
 
 function BackBtn() {
-  return <Button asChild variant="outline" size="icon" aria-label="Back to overview"><Link href="/"><ArrowLeft /></Link></Button>;
+  return <Button asChild variant="outline" size="icon" aria-label="Back to overview"><Link prefetch={false} href="/"><ArrowLeft /></Link></Button>;
 }
 
 function Ranking({ title, subtitle, rows, color, empty, onOpen }: { title: string; subtitle: string; rows: { id: string; name: string; value: number }[]; color: string; empty: string; onOpen: (id: string) => void }) {

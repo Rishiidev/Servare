@@ -9,6 +9,7 @@ import { EvilButton } from "@/components/ui/evil-button";
 import { ResponsiveModal } from "@/components/common/responsive-modal";
 import { useLedger } from "@/hooks/use-ledger";
 import { useUI } from "@/hooks/use-ui";
+import { useOnline } from "@/hooks/use-online";
 import { buildNudge, TONE_LABEL, waLink, type Tone } from "@/lib/messages";
 import { formatDate } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
@@ -23,6 +24,7 @@ function Nudge({ onClose }: { onClose: () => void }) {
   const { nudgeId } = useUI();
   const { views, today } = useLedger();
   const v = views.find((x) => x.id === nudgeId);
+  const online = useOnline();
   const [open, setOpen] = useState(true);
   const [tone, setTone] = useState<Tone>("friendly");
   const generated = useMemo(() => v ? buildNudge(tone, {
@@ -49,6 +51,7 @@ function Nudge({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         <Textarea rows={6} value={text} onChange={(e) => setCustom(e.target.value)} aria-label="Message" className="text-[15px] leading-relaxed" />
+        {!online && <p className="rounded-xl bg-warn-soft p-3 text-xs text-warn">You’re offline. You can write and copy the message now; opening WhatsApp needs internet.</p>}
         {!v.person?.mobile && <p className="text-xs text-muted-foreground">No mobile number saved for {v.person?.name}. WhatsApp will ask you to pick a contact.</p>}
       </div>
     </ResponsiveModal>

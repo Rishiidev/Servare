@@ -46,7 +46,7 @@ export default function HomePage() {
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <Button variant="outline" size="icon" aria-label="Search" onClick={() => setSearchOpen(true)}><Search /></Button>
-          <Button asChild variant="outline" size="icon" aria-label="Analytics"><Link href="/analytics"><ChartNoAxesCombined /></Link></Button>
+          <Button asChild variant="outline" size="icon" aria-label="Analytics"><Link prefetch={false} href="/analytics"><ChartNoAxesCombined /></Link></Button>
         </div>
       </header>
       <h2 className="sr-only">{APP_NAME}</h2>
@@ -130,7 +130,7 @@ function SavingsGlance() {
   return (
     <Card className="gap-3 py-5">
       <div className="flex items-start justify-between gap-3 px-5">
-        <Link href="/savings" className="min-w-0">
+        <Link prefetch={false} href="/savings" className="min-w-0">
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><PiggyBank className="size-4" />Total saved</p>
           <CountUp paise={savings.saved} className="mt-1 block text-3xl leading-none font-semibold tracking-tight" />
           <p data-testid="saved-total" className="sr-only">{savings.saved}</p>
@@ -139,7 +139,7 @@ function SavingsGlance() {
       </div>
       <div className="flex gap-2 px-5">
         <Button size="sm" onClick={() => (gullaks.length ? openStash() : openGullakForm())}>{gullaks.length ? "Add to gullak" : "Create gullak"}</Button>
-        <Button asChild size="sm" variant="outline"><Link href="/savings">{gullaks.length} gullak{gullaks.length === 1 ? "" : "s"}</Link></Button>
+        <Button asChild size="sm" variant="outline"><Link prefetch={false} href="/savings">{gullaks.length} gullak{gullaks.length === 1 ? "" : "s"}</Link></Button>
       </div>
     </Card>
   );
@@ -176,7 +176,7 @@ function DebtActivity() {
     <section aria-label="Recent activity" className="grid grid-cols-1 gap-2">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold">Recent activity</h2>
-        <Button asChild variant="link" size="sm" className="h-auto p-0"><Link href="/activity">See all</Link></Button>
+        <Button asChild variant="link" size="sm" className="h-auto p-0"><Link prefetch={false} href="/activity">See all</Link></Button>
       </div>
       <div className="-mx-4 overflow-x-auto px-4 no-scrollbar">
         <Tabs value={filter} onValueChange={(v) => setFilter(v as F)}>

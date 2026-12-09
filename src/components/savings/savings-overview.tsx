@@ -33,7 +33,7 @@ export function SavingsOverview({ compact }: { compact?: boolean }) {
       <StreakCard />
       {top.length > 0 && (
         <div className="grid grid-cols-1 gap-2.5">
-          <div className="flex items-center justify-between"><h2 className="text-base font-semibold">Gullaks</h2><Button asChild variant="link" size="sm" className="h-auto p-0"><Link href="/savings">See all</Link></Button></div>
+          <div className="flex items-center justify-between"><h2 className="text-base font-semibold">Gullaks</h2><Button asChild variant="link" size="sm" className="h-auto p-0"><Link prefetch={false} href="/savings">See all</Link></Button></div>
           {top.map((g) => <GullakCard key={g.id} g={g} />)}
         </div>
       )}

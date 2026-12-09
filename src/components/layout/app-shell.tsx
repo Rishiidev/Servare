@@ -38,7 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         <nav aria-label="Primary" className="grid grid-cols-1 gap-1">
           {NAV.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}
+            <Link prefetch={false} key={href} href={href} aria-current={isActive(href) ? "page" : undefined}
               className={cn("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition", isActive(href) ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground")}>
               <Icon className="size-[18px]" />{label}
             </Link>
@@ -55,7 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             const on = isActive(href);
             return (
               <li key={href}>
-                <Link href={href} aria-current={on ? "page" : undefined} className={cn("flex h-[3.4rem] flex-col items-center justify-center gap-0.5 text-[10.5px] font-medium transition active:scale-95", on ? "text-foreground" : "text-muted-foreground")}>
+                <Link prefetch={false} href={href} aria-current={on ? "page" : undefined} className={cn("flex h-[3.4rem] flex-col items-center justify-center gap-0.5 text-[10.5px] font-medium transition active:scale-95", on ? "text-foreground" : "text-muted-foreground")}>
                   <span className="relative grid h-7 w-12 place-items-center">
                     {on && <motion.span layoutId="tab-pill" transition={{ type: "spring", stiffness: 500, damping: 34 }} className="absolute inset-0 rounded-full bg-brand/70 dark:bg-brand/20" />}
                     <Icon className={cn("relative size-[22px] transition", on && "stroke-[2.4]")} />

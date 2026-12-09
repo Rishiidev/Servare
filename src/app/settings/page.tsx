@@ -16,6 +16,7 @@ import { useLedger } from "@/hooks/use-ledger";
 import { useLiveQuery } from "dexie-react-hooks";
 import { exportBackup, parseBackup, restoreBackup, clearAllData, type ParseResult } from "@/lib/db/backup";
 import { buildSavingsCsv, buildTransactionsCsv } from "@/lib/csv";
+import { OfflineCard } from "@/components/settings/offline-card";
 import { SecurityCard } from "@/components/settings/security-card";
 import { InstallCard } from "@/components/home/install-card";
 import { ModeCards } from "@/components/layout/mode-picker";
@@ -97,6 +98,8 @@ export default function SettingsPage() {
           </div>
         </CardContent>
       </Card>
+
+      <OfflineCard />
 
       <InstallCard always />
 

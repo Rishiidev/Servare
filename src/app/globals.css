@@ -114,6 +114,9 @@
   input, textarea, select { font-size: 16px; }
   @media (min-width: 768px) { input, textarea, select { font-size: inherit; } }
   button, [role="button"], a { touch-action: manipulation; }
+  /* chrome behaves like an app: no accidental text selection / callouts on controls */
+  nav, button, [role="tab"], [role="radio"], a, label { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  html { overscroll-behavior: none; }
 }
 
 @layer utilities {
