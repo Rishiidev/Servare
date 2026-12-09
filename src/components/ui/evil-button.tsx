@@ -2,7 +2,7 @@
 /**
  * Tactile "deck" button adapted from Evil Buttons' 3D button (Apache-2.0, via 21st.dev)
  * https://21st.dev/@radiumcoders/components/evilbuttons-3d-button
- * Re-themed with Servare's brand colours; adds haptics, tones and a block layout.
+ * Re-themed with Stashh's brand colours; adds haptics, tones and a block layout.
  */
 import * as React from "react";
 import { motion, type HTMLMotionProps } from "motion/react";

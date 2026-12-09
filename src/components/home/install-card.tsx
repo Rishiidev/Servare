@@ -22,14 +22,14 @@ export function InstallCard({ always }: { always?: boolean }) {
   if (!eligible || !(can || ios)) return null;
 
   async function install() {
-    if (can) { if (await promptInstall()) toast.success("Servare installed"); } else setHelp(true);
+    if (can) { if (await promptInstall()) toast.success("Stashh installed"); } else setHelp(true);
   }
   return (
     <>
       <Card className="gap-3 py-4">
         <div className="flex items-start gap-3 px-4">
           <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand text-brand-ink"><Smartphone className="size-5" /></span>
-          <div className="min-w-0 flex-1"><p className="font-semibold">Install Servare</p><p className="text-sm text-muted-foreground">Open it like an app, full screen, and use it offline.</p></div>
+          <div className="min-w-0 flex-1"><p className="font-semibold">Install Stashh</p><p className="text-sm text-muted-foreground">Open it like an app, full screen, and use it offline.</p></div>
           {!always && <button aria-label="Dismiss" className="rounded-full p-1 text-muted-foreground hover:bg-accent" onClick={dismissInstall}><X className="size-4" /></button>}
         </div>
         <div className="px-4"><EvilButton size="sm" onClick={() => void install()}>Install app</EvilButton></div>
@@ -39,7 +39,7 @@ export function InstallCard({ always }: { always?: boolean }) {
         <ol className="grid gap-4 text-sm">
           <li className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-secondary"><Share className="size-4" /></span>Tap the <b>Share</b> button in Safari’s toolbar.</li>
           <li className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-secondary"><SquarePlus className="size-4" /></span>Choose <b>Add to Home Screen</b>.</li>
-          <li className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-brand text-brand-ink text-base">✓</span>Tap <b>Add</b>. Servare opens full screen from your home screen.</li>
+          <li className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-brand text-brand-ink text-base">✓</span>Tap <b>Add</b>. Stashh opens full screen from your home screen.</li>
         </ol>
       </ResponsiveModal>
     </>

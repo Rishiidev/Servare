@@ -1,6 +1,6 @@
-# Servare
+# Stashh
 
-Servare (Latin: *to keep, to save*): a private, local-first app for **savings (gullaks)** and **debts** (money I owe / money owed to me / gratitude). Choose Savings only, Debt tracker only, or Both on first run (changeable in Settings). Next.js (static export) + TypeScript + Tailwind v4 + shadcn-style components + Dexie/IndexedDB + Recharts. No backend, no accounts, works offline as an installable PWA.
+Stashh: a private, local-first app for **savings (gullaks)** and **debts** (money I owe / money owed to me / gratitude). Choose Savings only, Debt tracker only, or Both on first run (changeable in Settings). Next.js (static export) + TypeScript + Tailwind v4 + shadcn-style components + Dexie/IndexedDB + Recharts. No backend, no accounts, works offline as an installable PWA.
 
 ```bash
 npm install

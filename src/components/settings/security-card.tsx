@@ -40,7 +40,7 @@ export function SecurityCard() {
   return (
     <>
       <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2"><Lock className="size-4" />App lock</CardTitle><CardDescription>Ask for a PIN when Servare opens or returns from the background. It keeps casual snoopers out; it doesn’t encrypt your data, so back up and use your phone’s own lock too.</CardDescription></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><Lock className="size-4" />App lock</CardTitle><CardDescription>Ask for a PIN when Stashh opens or returns from the background. It keeps casual snoopers out; it doesn’t encrypt your data, so back up and use your phone’s own lock too.</CardDescription></CardHeader>
         <CardContent className="grid gap-2">
           {pinOn ? (
             <div className="grid grid-cols-3 gap-2"><Button variant="outline" onClick={lockNow}>Lock now</Button><Button variant="outline" onClick={() => setMode("set")}>Change PIN</Button><Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setMode("remove")}>Remove</Button></div>

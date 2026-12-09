@@ -111,7 +111,7 @@ function DebtHero() {
         <Card className="gap-2.5 py-4"><div className="px-5">
           <div className="flex items-baseline justify-between"><p className="text-sm font-semibold">Path to zero</p><p className="tabular text-sm text-muted-foreground" data-testid="repaid-pct">{Math.round(path.pct * 100)}% repaid</p></div>
           <Progress value={path.pct * 100} className="mt-2.5 h-2" indicatorClassName="bg-owed" aria-label="Share of borrowed money repaid" />
-          <p className="mt-2.5 text-xs text-muted-foreground">{path.date ? <>At your recent pace of <Amount paise={Math.max(1000, Math.round(path.monthlyPace / 1000) * 1000)} />/month you’ll be debt-free around <b className="text-foreground">{format(new Date(path.date), "MMM yyyy")}</b>.</> : "Make a repayment and Servare will estimate your debt-free date."}</p>
+          <p className="mt-2.5 text-xs text-muted-foreground">{path.date ? <>At your recent pace of <Amount paise={Math.max(1000, Math.round(path.monthlyPace / 1000) * 1000)} />/month you’ll be debt-free around <b className="text-foreground">{format(new Date(path.date), "MMM yyyy")}</b>.</> : "Make a repayment and Stashh will estimate your debt-free date."}</p>
         </div></Card>
       )}
       <div className="grid grid-cols-2 gap-3">

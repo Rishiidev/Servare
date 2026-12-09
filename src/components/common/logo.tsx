@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { APP_NAME } from "@/lib/constants";
 
-/** Servare mark, rendered from the brand PNG's alpha so it takes the current text colour. */
+/** Stashh mark, rendered from the brand PNG's alpha so it takes the current text colour. */
 export function LogoMark({ className }: { className?: string }) {
   return <span role="img" aria-label={APP_NAME} className={cn("brand-mark inline-block size-8", className)} />;
 }

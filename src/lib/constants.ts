@@ -17,5 +17,5 @@ export const SETTING_KEYS = {
   reminderDismissedAt: "reminderDismissedAt",
 } as const;
 
-export const APP_NAME = "Servare";
+export const APP_NAME = "Stashh";
 export const APP_TAGLINE = "Keep what’s yours.";

@@ -44,7 +44,7 @@ export default function SettingsPage() {
 
   async function backupJson() {
     const file = await exportBackup();
-    downloadText(`servare-backup-${stamp()}.json`, JSON.stringify(file, null, 2), "application/json");
+    downloadText(`stashh-backup-${stamp()}.json`, JSON.stringify(file, null, 2), "application/json");
     await ops.setSetting(SETTING_KEYS.lastBackupAt, Date.now());
     toast.success(`Backup saved: ${file.counts.debts} records, ${file.counts.gullaks} gullaks, ${file.counts.transactions + file.counts.savingsTransactions} ledger entries`);
   }
@@ -71,7 +71,7 @@ export default function SettingsPage() {
 
   async function downloadCurrentFirst() {
     const file = await exportBackup();
-    downloadText(`servare-before-restore-${stamp()}.json`, JSON.stringify(file, null, 2), "application/json");
+    downloadText(`stashh-before-restore-${stamp()}.json`, JSON.stringify(file, null, 2), "application/json");
     await ops.setSetting(SETTING_KEYS.lastBackupAt, Date.now());
     toast.success("Current data saved to a file");
   }
@@ -114,8 +114,8 @@ export default function SettingsPage() {
           </div>
           <div className="grid grid-cols-1 gap-2">
             <Button size="lg" onClick={() => void backupJson()} disabled={!hasData}><DatabaseBackup />Export full backup (JSON)</Button>
-            <Button variant="outline" onClick={() => { downloadText(`servare-transactions-${stamp()}.csv`, "﻿" + buildTransactionsCsv(views), "text/csv;charset=utf-8"); toast.success("Transactions exported as CSV"); }} disabled={!txns.length}><FileSpreadsheet />Export transactions (CSV)</Button>
-            {showsSavings(mode) && <Button variant="outline" onClick={() => { downloadText(`servare-savings-${stamp()}.csv`, "\ufeff" + buildSavingsCsv(gullaks), "text/csv;charset=utf-8"); toast.success("Savings exported as CSV"); }} disabled={!savingsTxns.length}><FileSpreadsheet />Export savings (CSV)</Button>}
+            <Button variant="outline" onClick={() => { downloadText(`stashh-transactions-${stamp()}.csv`, "﻿" + buildTransactionsCsv(views), "text/csv;charset=utf-8"); toast.success("Transactions exported as CSV"); }} disabled={!txns.length}><FileSpreadsheet />Export transactions (CSV)</Button>
+            {showsSavings(mode) && <Button variant="outline" onClick={() => { downloadText(`stashh-savings-${stamp()}.csv`, "\ufeff" + buildSavingsCsv(gullaks), "text/csv;charset=utf-8"); toast.success("Savings exported as CSV"); }} disabled={!savingsTxns.length}><FileSpreadsheet />Export savings (CSV)</Button>}
             <Button variant="outline" onClick={() => fileRef.current?.click()}><FileUp />Restore from backup file…</Button>
             <input ref={fileRef} data-testid="restore-input" type="file" accept="application/json,.json" className="hidden" onChange={onFile} />
           </div>
@@ -196,7 +196,7 @@ export default function SettingsPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <p className="pb-2 text-center text-xs text-muted-foreground">Servare · v1.1 · {db.name}</p>
+      <p className="pb-2 text-center text-xs text-muted-foreground">Stashh · v1.1 · {db.name}</p>
     </div>
   );
 }

@@ -65,7 +65,7 @@ export function LockGate() {
   if (!isLocked) return null;
   const len = pinLength();
   return (
-    <div role="dialog" aria-modal="true" aria-label="Servare is locked" className="fixed inset-0 z-[300] grid place-items-center overflow-y-auto bg-background pt-safe pb-safe">
+    <div role="dialog" aria-modal="true" aria-label="Stashh is locked" className="fixed inset-0 z-[300] grid place-items-center overflow-y-auto bg-background pt-safe pb-safe">
       <div className="w-full max-w-xs px-6 py-10 text-center">
         <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-brand text-brand-ink"><LogoMark className="size-10" /></span>
         <h1 className="mt-5 flex items-center justify-center gap-1.5 text-lg font-semibold"><Lock className="size-4" />Enter your PIN</h1>
