@@ -1,5 +1,5 @@
 (() => {
-  const APP = "https://servare-omega.vercel.app";
+  const APP = "https://stashh-app.vercel.app";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
